@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteVolt</title>
+<meta name="claude:search" content="Clickable student prototype for SiteVolt, which rents swappable battery units to temporary site offices of G7 contractors in place of diesel generators. A dark 3D site is explored with a torch until a switch powers the cabins. An animated film shows a blackout and the change to battery. A calculator compares cost, CO2 and noise with diesel and ends in a decision sign-off. Also a survey form, sources, sample contractor and owner dashboards, an ESG report and a mock support chat with an inbox. Black, graphite and lime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* One idea: flip the switch and the battery wakes the whole site; scroll and the battery opens up.
+   Colours and type come from the existing SiteVolt site. */
+:root{color-scheme:dark;--ink:#f3f1ec;--mut:#b4b1ab;--line:rgba(255,255,255,.16);--g:#b8ff3c;--disp:"Sora",system-ui,sans-serif;--pad:max(4vw,18px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:500 16px/1.55 "Manrope",system-ui,sans-serif;overflow-x:clip;touch-action:pan-y}
+h1,h2,h3,p,ol{margin:0;padding:0}
+h1,h2,h3{font-family:var(--disp);line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
+button,a{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#studio,#gl,#shade{position:fixed;inset:0;width:100%;height:100%}
+#studio{opacity:0;background:radial-gradient(70% 60% at 62% 74%,#8b8c8c 0,rgba(110,111,111,.55) 45%,transparent 100%),linear-gradient(180deg,#0c0c0c 0,#2d2e2e 45%,#4b4c4c 100%)}
+#gl{display:block;cursor:grab}
+#gl:active{cursor:grabbing}
+#gl.hit{cursor:pointer}
+#shade{background:#000;opacity:0;pointer-events:none}
+
+nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:8px 28px;padding:16px var(--pad)}
+nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px/1 var(--disp);letter-spacing:-.02em;margin-right:auto}
+nav .brand small{display:block;font:500 13px/1.2 "Manrope",sans-serif;letter-spacing:0;color:var(--mut);margin-top:3px}
+nav .go{min-height:44px;padding:0 4px;font-size:15px;opacity:.75;border-bottom:1px solid transparent}
+nav .go:hover,nav .go[aria-current=true]{opacity:1}
+nav .go[aria-current=true]{border-color:var(--g)}
+.sw{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:700;font-size:15px}
+.sw i{position:relative;flex:none;width:52px;height:30px;border-radius:99px;border:1px solid rgba(184,255,60,.55);background:#000}
+.sw i::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#66744c;transition:transform .3s cubic-bezier(.3,1.5,.5,1),background .3s,box-shadow .3s}
+.sw[aria-pressed=true] i::after{transform:translateX(22px);background:var(--g);box-shadow:0 0 14px var(--g)}
+.sw.big{gap:20px;font:600 20px/1 var(--disp);padding:0 26px 0 0;margin-top:30px}
+.sw.big i{width:112px;height:62px;border-width:2px}
+.sw.big i::after{width:44px;height:44px;top:7px;left:7px}
+.sw.big[aria-pressed=true] i::after{transform:translateX(50px)}
+body:not(.on) .sw.big i{animation:br 2.4s ease-in-out infinite}
+@keyframes br{50%{box-shadow:0 0 44px rgba(184,255,60,.5)}}
+
+main{position:relative;z-index:2;pointer-events:none}
+main button,main a{pointer-events:auto}
+#site{height:185vh;height:185svh}
+#site .first::before{content:"";position:absolute;inset:auto 0 0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.72));z-index:-1}
+#site .first{height:100vh;height:100svh;padding:clamp(100px,17vh,170px) var(--pad) 32px;display:flex;flex-direction:column;align-items:flex-start;position:relative}
+#site h1{font-size:clamp(42px,6vw,84px);font-weight:600;letter-spacing:-.05em}
+#site .lede{max-width:35ch;margin-top:18px;color:#d2cfc8;font-size:17px;min-height:4.7em}
+.foot1{position:absolute;left:var(--pad);right:var(--pad);bottom:28px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.load b{display:block;font:600 clamp(30px,3.6vw,48px)/1 var(--disp);letter-spacing:-.04em}
+.load span,.hintx{font-size:14px;color:var(--mut)}
+.load{text-align:right}
+.textb{white-space:nowrap;min-height:44px;padding:0;border-bottom:1px solid currentColor;font-weight:600;font-size:15px}
+.textb:hover{color:var(--g)}
+#pins{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#pins div{position:absolute;left:0;top:0;opacity:0;transition:opacity .4s;white-space:nowrap;font-size:14px;font-weight:600;line-height:1.25;text-shadow:0 1px 6px #000,0 0 2px #000}
+#pins div>span{display:block;transform:translate(-50%,-100%);padding-bottom:26px;text-align:center}
+#pins div>span::after{content:"";position:absolute;left:50%;bottom:2px;height:20px;border-left:1px solid var(--g)}
+#pins b{color:var(--g);font-weight:700}
+@media(max-width:760px){#pins div{font-size:13px}#pins{display:none}}
+
+#inside{height:360vh;height:360svh}
+#inside .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#ui{position:absolute;inset:0;padding:clamp(88px,14vh,140px) var(--pad) 28px;opacity:0;transition:opacity .4s;visibility:hidden}
+#ui.show{opacity:1;visibility:visible}
+#ui h2{font-size:clamp(30px,3.4vw,48px);font-weight:400;max-width:11ch}
+#parts{list-style:none;margin-top:26px;display:grid;justify-items:start}
+#parts button{min-height:38px;padding:0;font-size:15px;font-weight:600;color:#d8d6d1;display:flex;align-items:center;text-align:left}
+#parts button::before{content:"";width:0;height:2px;background:var(--g);transition:width .25s,margin .25s}
+#parts button:hover,#parts button[aria-pressed=true]{color:#fff}
+#parts button[aria-pressed=true]::before{width:22px;margin-right:10px}
+#take{position:absolute;left:var(--pad);bottom:26px}
+#count{position:absolute;right:var(--pad);bottom:34px;font-size:17px;transition:opacity .3s}
+#panel{position:absolute;right:var(--pad);bottom:28px;width:min(350px,34vw);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .3s,transform .3s;pointer-events:auto}
+.sel #panel{opacity:1;visibility:visible;transform:none}
+.sel #count{opacity:0}
+#panel h3{font-size:28px;font-weight:600}
+#panel p{margin-top:12px;color:#e2e0db}
+#panel dl{margin:18px 0 6px;border-top:1px solid var(--line)}
+#panel dl div{display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+#panel dt{color:var(--mut)}#panel dd{margin:0;font-weight:700;text-align:right}
+#panel .row{display:flex;gap:22px;margin-top:8px}
+#tip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;opacity:0;font-weight:700;font-size:14px;background:var(--g);color:#0a0f05;padding:5px 11px;border-radius:99px;white-space:nowrap}
+@media(max-width:860px){
+  nav .go{display:none}
+  #ui{padding-top:80px}#ui h2{font-size:25px;max-width:none}
+  #parts{position:absolute;left:0;right:0;bottom:78px;display:flex;gap:22px;overflow-x:auto;padding:0 var(--pad);scrollbar-width:none;pointer-events:auto;touch-action:pan-x}
+  #parts li{flex:none}#parts button{min-height:44px;white-space:nowrap}
+  #parts button[aria-pressed=true]::before{width:12px;margin-right:7px}
+  #panel{left:var(--pad);right:var(--pad);width:auto;bottom:130px}
+  #panel h3{font-size:23px}#panel p{margin-top:7px;font-size:15px;line-height:1.45}#panel dl{margin:10px 0 0}#panel dl div{padding:6px 0;font-size:14px}
+  #count{font-size:14px}
+  .sel #ui h2{opacity:0}
+  #site .first{padding-top:96px}
+  #site .lede{font-size:16px;margin-top:12px;min-height:0}
+  .sw.big{margin-top:20px}.sw.big i{width:92px;height:52px}.sw.big i::after{width:36px;height:36px;top:6px;left:6px}.sw.big[aria-pressed=true] i::after{transform:translateX(40px)}
+}
+/* ---- lower sections: compare, power need, plan, dashboard ---- */
+.sec{position:relative;z-index:3;padding:clamp(100px,8.6vw,116px) var(--pad) clamp(60px,6.4vw,84px);scroll-margin-top:0}
+.in{max-width:1240px;margin:0 auto}
+.sec h2{font-size:clamp(32px,4.4vw,60px);font-weight:600;max-width:17ch}
+.sec h3{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.sub{max-width:58ch;margin-top:16px;color:var(--mut);font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:99px;background:var(--g);color:#0a0f05;font-weight:700;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}.btn.ghost{background:none;color:inherit;border:1px solid currentColor}
+.fine{font-size:14px;color:var(--mut)}
+#compare{background:#1c1d1d}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px clamp(32px,6vw,96px);margin-top:52px;align-items:end}
+#drums{display:flex;flex-wrap:wrap;gap:6px 5px;align-items:end;min-height:200px;align-content:flex-end}
+#drums svg{width:clamp(30px,3.3vw,44px);height:auto;display:block}
+.dcap{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.dcap b{font:600 28px/1.1 var(--disp);letter-spacing:-.03em;display:block}
+.met{padding:16px 0;border-top:1px solid var(--line)}
+.met>span{font-weight:700}
+.bar{display:grid;grid-template-columns:5.4em minmax(0,1fr) 7.6em;gap:12px;align-items:center;margin-top:9px;font-size:15px}
+.bar i{display:block;height:16px;border-radius:3px;transition:width .5s}
+.bar .d{background:#c98a4b}.bar .s{background:var(--g)}
+.bar b{text-align:right;font-weight:700}
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px);margin-top:56px}
+.pairs p{margin-top:10px;color:var(--mut)}.pairs p+p{color:var(--ink)}
+.pairs p b{color:#c98a4b}.pairs p+p b{color:var(--g)}
+#need{background:#1c1d1d}#method{background:#0c0c0c}#check{background:#0c0c0c}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.pre button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);font-weight:600}
+.pre button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.need{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px clamp(32px,5vw,80px);margin-top:28px;align-items:start}
+.eq{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:6px 24px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.eq b{display:block;line-height:1.3}.eq.zero{opacity:.55}
+.stp{display:flex;align-items:center}
+.stp button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:20px;line-height:1}
+.stp button:hover{border-color:var(--g);color:var(--g)}
+.stp output{width:42px;text-align:center;font-weight:700;font-size:18px}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:15px}
+.hr output{text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;background:none;accent-color:var(--g);cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-top:20px;border-top:1px solid var(--line)}
+.opts label{font-size:15px;font-weight:600}
+.txt{width:100%;min-height:48px;margin-top:6px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:#0e0f0f;color:var(--ink);font:500 16px "Manrope",sans-serif}
+.res{position:sticky;top:96px}
+.huge{font:600 clamp(56px,7.5vw,104px)/.95 var(--disp);letter-spacing:-.06em;color:var(--g)}
+.box{position:relative;height:104px;margin:26px 0 10px;border:3px solid #55585a;border-radius:6px;background:#0c0d0d repeating-linear-gradient(90deg,transparent 0 14px,rgba(255,255,255,.05) 14px 18px);overflow:hidden}
+.box i{position:absolute;inset:0 auto 0 0;background:var(--g);transition:width .5s;opacity:.92}
+.box span{position:absolute;left:14px;bottom:10px;font-weight:700;color:#0a0f05;mix-blend-mode:normal}
+dl.kv{margin:18px 0 26px}dl.kv div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}
+dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;font-weight:700;text-align:right}
+#plan{background:var(--g);color:#0d1206}
+#plan .sub,#plan .fine,#plan dt{color:#2c3a10}#plan{--line:rgba(13,18,6,.28)}
+#plan :focus-visible{outline-color:#0d1206}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(32px,6vw,96px);margin-top:48px;align-items:start}
+.price{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:end;padding:20px 0;border-top:2px solid #0d1206}
+.price b{font:600 clamp(40px,5vw,68px)/1 var(--disp);letter-spacing:-.05em}
+.price span{line-height:1.35;font-weight:600;padding-bottom:4px}
+#plan ul{margin:8px 0 26px;padding:0;list-style:none}#plan li{padding:9px 0;border-top:1px solid var(--line)}
+#plan .btn{background:#0d1206;color:#fff}#plan .btn.ghost{background:none;color:#0d1206}
+.bill{background:#0d1206;color:var(--ink);border-radius:14px;padding:clamp(20px,2.6vw,34px);--line:rgba(255,255,255,.16)}
+.bl{display:grid;grid-template-columns:6.4em minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.bl i{display:block;height:20px;border-radius:3px;background:var(--g)}.bl.u i{background:#f3f1ec}
+.bill .tot{display:flex;justify-content:space-between;align-items:end;gap:16px;border-top:2px solid var(--ink);margin-top:4px;padding-top:16px}
+.bill .tot b{font:600 clamp(28px,3vw,40px)/1 var(--disp);letter-spacing:-.04em}
+#dash{background:#0c0c0c}
+.dt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px}
+.live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:40px;border-block:1px solid var(--line)}
+.live div{padding:20px 20px 22px;border-left:1px solid var(--line)}.live div:first-child{border:0;padding-left:0}
+.live span{color:var(--mut);font-size:15px}.live b{display:block;font:600 clamp(26px,3.3vw,44px)/1.1 var(--disp);letter-spacing:-.04em;margin-top:6px}
+.live em{display:block;height:5px;margin-top:12px;background:rgba(255,255,255,.16);font-style:normal}.live em i{display:block;height:100%;background:var(--g);transition:width .8s}
+.dg{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:44px clamp(28px,4vw,64px);margin-top:44px}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px}
+.hd .pre{margin:0}
+#read{min-height:1.6em;margin-top:6px;color:var(--mut);font-size:15px}
+#chart{display:block;width:100%;height:280px;margin-top:8px;overflow:visible;touch-action:pan-y}
+#chart text{font:500 13px "Manrope",sans-serif;fill:#b4b1ab}
+.key{display:flex;gap:20px;font-size:14px;color:var(--mut);margin-top:10px}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px}
+.warn{margin-top:14px;font-weight:600}.warn.hot{color:#ffb27a}
+.er{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.4em;gap:14px;align-items:center;padding:7px 0;font-size:15px}.er i{display:block;height:12px;border-radius:2px;background:var(--g)}.er span:last-child{text-align:right;color:var(--mut)}
+.bar .t{background:#8d9290}
+.mcol{border-top:2px solid var(--line);padding-top:18px}.mcol.p{border-color:var(--g)}.mcol h3{font-size:24px}
+.mcol .ans{display:block;font:600 clamp(26px,3vw,38px)/1.15 var(--disp);letter-spacing:-.04em;margin-top:14px}.mcol.p .ans{color:var(--g)}
+.chk{list-style:none;margin:16px 0 0;padding:0}.chk li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+.chk b{color:var(--g)}.chk .look b{color:#ffb27a}
+.sim{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.sim th{text-align:left;color:var(--mut);font-weight:500;padding:8px 8px 8px 0}.sim td{padding:9px 8px 9px 0;border-top:1px solid var(--line)}.sim :is(th,td):last-child{text-align:right;padding-right:0}
+.dec{margin-top:64px;border-top:2px solid var(--g);padding-top:26px}.dec label.tk{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.dec input[type=checkbox]{width:20px;height:20px;accent-color:var(--g);flex:none}
+#decOut{margin-top:22px;padding:18px 20px;border-radius:12px;background:#1c1d1d}#decOut p{margin-top:8px}
+.sizes{display:grid;gap:0;margin:0 0 22px}.sizes div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px;padding:13px 0;border-top:1px solid var(--line);align-items:baseline}.sizes div.on{font-weight:700;border-top:2px solid #0d1206}.sizes b{font:600 20px/1.2 var(--disp)}
+/* nav additions */
+nav{transition:background .25s}
+nav.solid{background:rgba(10,10,10,.94)}
+nav .go{text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+nav{gap:8px 22px}
+.help{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.4);font-weight:700;font-size:15px;position:relative;white-space:nowrap}
+.help:hover{border-color:var(--g);color:var(--g)}
+#menu{display:none;width:44px;height:44px;font-size:22px}
+@media(max-width:1240px){nav .go{display:none}#menu{display:block}nav.open{background:#0a0a0a;flex-wrap:wrap}nav.open .go{display:flex;width:100%;min-height:48px;border:0;font-size:18px;opacity:1}nav.open .go{order:5}}
+@media(max-width:480px){nav{gap:8px 10px}nav .brand small,#sw1 span{display:none}.help{padding:0 14px}}
+/* power off: the lower page is dark too */
+#tor{position:fixed;inset:0;z-index:8;pointer-events:none;display:none;background:radial-gradient(circle 300px at var(--x,50%) var(--y,45%),rgba(255,194,122,.1) 0,rgba(0,0,0,.25) 45%,rgba(0,0,0,.86) 100%)}
+#offp{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);display:none;white-space:nowrap}
+body.below:not(.on) #tor{display:block}body.below:not(.on) #offp{display:inline-flex}
+@media(max-width:860px){
+ .cmp,.need,.two,.dg{grid-template-columns:minmax(0,1fr)}.pairs{grid-template-columns:minmax(0,1fr)}.res{position:static}
+ .live{grid-template-columns:repeat(2,minmax(0,1fr))}.live div{padding:16px}.live div:nth-child(odd){border-left:0;padding-left:0}.live div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media(max-width:560px){.eq{grid-template-columns:minmax(0,1fr) auto}.eq .hr{grid-column:1/-1}.bar{grid-template-columns:4.6em minmax(0,1fr) 6.2em}.er{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.8em}.bl{grid-template-columns:5.6em minmax(0,1fr) auto;gap:10px}.price{grid-template-columns:minmax(0,1fr)}}
+footer{position:relative;z-index:3;background:#000;padding:48px max(var(--pad),calc(50vw - 620px)) 52px;display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1.5fr;gap:32px clamp(24px,4vw,56px);color:var(--mut);font-size:15px}
+footer ul{list-style:none;margin:0;padding:0;columns:2;column-gap:20px}footer li a{display:inline-block;padding:5px 0;text-decoration:none}footer li a:hover{color:var(--ink);text-decoration:underline}
+@media(max-width:1000px){footer{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){footer{grid-template-columns:minmax(0,1fr)}footer li a{padding:9px 0}}
+#fail{position:absolute;inset:auto 0 auto;top:62vh;padding:0 var(--pad);text-align:center;z-index:4}
+/* ---- views: login, home, dashboard ---- */
+[hidden]{display:none!important}
+body:not([data-view=home]) :is(#studio,#gl,#shade,#pins,#tip){display:none}
+a.help{text-decoration:none;display:inline-flex;align-items:center}
+.no3d #inside,.no3d #site [data-go],.no3d nav [data-go=open]{display:none}.no3d #site{height:100vh;height:100svh}
+/* login */
+.login{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.lart{overflow:hidden;padding:max(4vw,24px);display:flex;flex-direction:column;background:radial-gradient(90% 60% at 50% 100%,rgba(255,194,122,.12),#000 70%);border-right:1px solid var(--line)}
+.lart .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px/1 var(--disp);letter-spacing:-.02em}
+.lart .brand small{display:block;font:500 13px/1.2 "Manrope",sans-serif;letter-spacing:0;color:var(--mut);margin-top:3px}
+.lart h1{font-size:clamp(34px,4.6vw,62px);font-weight:600;max-width:12ch;margin-top:40px}
+.lart>svg{display:block;flex:1;min-height:180px;width:calc(100% + 2*max(4vw,24px));margin:24px calc(-1*max(4vw,24px)) calc(-1*max(4vw,24px))}
+.lform{display:grid;place-items:center;padding:32px var(--pad);background:#0c0c0c}
+.lform form{width:100%;max-width:400px}
+.lform h2{font-size:34px;font-weight:600}
+.lform label{display:block;font-weight:600;font-size:15px;margin-top:18px}
+.lform .btn{width:100%;margin-top:22px}.lform .btn.ghost{margin-top:12px}
+.lform .fine{margin-top:10px}.lform .fine a{color:var(--ink);display:inline-block;padding:12px 0}
+/* what, how, video, closing banner */
+#what{background:#0c0c0c;padding-bottom:clamp(40px,5vw,72px)}#how{background:#0c0c0c;margin-top:-1px;scroll-margin-top:52px;padding-top:clamp(40px,5vw,72px)}
+.strip{display:flex;flex-wrap:wrap;gap:8px 32px;color:var(--mut);margin-bottom:clamp(36px,4vw,52px)}.strip b{color:var(--ink)}
+.what{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,96px);align-items:start}
+.facts div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.facts b{font:600 17px/1.4 var(--disp)}.facts span{color:var(--mut)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px clamp(20px,3vw,44px);margin-top:48px}
+.steps li{border-top:2px solid var(--g);padding-top:16px}.steps b{color:var(--g)}.steps h3{margin-top:8px}.steps p{margin-top:10px;color:var(--mut)}
+.steps a{color:var(--ink);display:inline-block;padding:10px 0;font-weight:600}
+#video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px clamp(32px,6vw,96px);align-items:center;margin-top:clamp(48px,5vw,72px)}#video,#sources{scroll-margin-top:100px}
+#video h3{font-size:clamp(24px,2.6vw,34px);line-height:1.1}
+.own{margin-top:20px;font-size:14px;color:var(--mut)}.own summary{cursor:pointer;padding:12px 0;width:max-content;max-width:100%}.own p{margin-bottom:12px}
+.vid{position:relative;aspect-ratio:16/9;overflow:hidden;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);background:linear-gradient(transparent 50%,rgba(0,0,0,.8)),#0c0d0d url(sitevolt-film.jpg) center/cover}
+.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{width:clamp(68px,8vw,96px);height:clamp(68px,8vw,96px);border-radius:50%;background:var(--g);color:#0a0f05;font-size:clamp(24px,3vw,34px)}.play:hover{filter:brightness(1.1)}
+.vcap{position:absolute;left:22px;bottom:18px;right:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:end}
+.vcap b{font:600 clamp(16px,2.2vw,22px)/1.2 var(--disp)}
+.vid .fine{color:#dedbd4}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* survey, questions, sources */
+#survey{background:#1c1d1d}#faq{background:#0c0c0c}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px clamp(32px,5vw,80px);align-items:start}.split+.split{margin-top:clamp(56px,6vw,84px)}
+.split h2{font-size:clamp(28px,3.2vw,44px)}.split .sub{font-size:16px}
+#svForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}#svForm label{font-weight:600;font-size:15px}#svForm>.wide{grid-column:1/-1}
+#svForm .btn{justify-self:start}
+#svDone{border-top:2px solid var(--g);padding-top:20px}#svDone:focus{outline:none}#svDone p{margin-top:12px}
+.qs details{border-top:1px solid var(--line)}.qs details:last-child{border-bottom:1px solid var(--line)}
+.qs summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:64px;padding:14px 0;cursor:pointer;list-style:none;font:600 19px/1.3 var(--disp);letter-spacing:-.02em}
+.qs summary::-webkit-details-marker{display:none}.qs summary::after{content:"+";color:var(--g);font-size:26px;line-height:1}.qs details[open] summary::after{content:"−"}
+.qs p{max-width:66ch;color:#d2cfc8;padding-bottom:14px}.qs a,.src a{color:var(--g)}
+.src{list-style:none;padding:0;margin:0 0 12px;font-size:15px}.src li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:2px 28px;padding:14px 0;border-top:1px solid var(--line)}
+.src li>div>b{display:block}.src li p{padding:0}
+.src b.v{color:var(--g)}.src p{color:#d2cfc8}.src .as b.v{color:var(--ink)}
+@media(max-width:700px){.src li,#svForm{grid-template-columns:minmax(0,1fr)}}
+#dash,#own{min-height:100vh;background:#0c0c0c}#dash .acts .txt{width:auto;max-width:100%;margin:0}
+/* owner view */
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:13px;font-weight:600;white-space:nowrap}.tag.me{border-color:var(--g);color:var(--g)}
+.log{list-style:none;margin:16px 0 0;padding:0}.log li{display:grid;grid-template-columns:7.4em minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.log time,.log small{color:var(--mut)}.log small{display:block;font-size:14px;overflow-wrap:anywhere}.log b{overflow-wrap:anywhere}
+#oR li{grid-template-columns:minmax(0,1fr) auto;align-items:center}#oR .txt{width:auto;min-height:44px;margin:0;font-size:15px}
+.mini{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(3px,.6vw,8px);height:150px;margin-top:18px}
+.mini div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;color:var(--mut)}.mini b{color:var(--ink)}.mini i{display:block;background:#8d9290}.mini i.me{background:var(--g)}.mini span{border-top:1px solid var(--line);padding-top:5px}
+.fl>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1fr) 9.5em;gap:8px 24px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.fl>.fh{border:0;color:var(--mut);padding-bottom:8px}.fl small{display:block;color:var(--mut);font-size:14px}.fl em{display:block;height:6px;margin-top:7px;background:rgba(255,255,255,.16)}.fl em i{display:block;height:100%;background:var(--g)}
+.fl .low em i{background:#ffb27a}.fl .low .due{color:#ffb27a;font-weight:700}
+.fl button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:15px}.fl button:hover{border-color:var(--g)}.fl button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#0a0f05}
+.live small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+#lRole{margin:18px 0 0}#lRole button{flex:1}
+@media(max-width:860px){.fl>.fh{display:none}.fl>div{grid-template-columns:minmax(0,1fr) auto}.fl>div>:nth-child(4){display:none}.fl .due{text-align:right}.fl>div>:nth-child(2){grid-column:1/-1;grid-row:2}.fl button{grid-column:1/-1;justify-self:start}}
+@media(max-width:480px){.log li{grid-template-columns:minmax(0,1fr) auto}.log time{grid-column:1/-1}}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.login,.what,.split,#video{grid-template-columns:minmax(0,1fr)}.login{align-content:start}.lart{border:0}.lart h1{margin-top:24px}.lart>svg{flex:none;height:120px;min-height:0;margin-top:8px}}
+@media(max-width:480px){.help{padding:0 12px;font-size:14px}}
+@media(max-width:380px){nav .brand{font-size:0;gap:0}}
+@media(max-width:560px){.play{width:56px;height:56px;font-size:20px;margin-bottom:44px}.steps{grid-template-columns:minmax(0,1fr)}.facts div{grid-template-columns:minmax(0,1fr);gap:4px}:is(#dash,#own) .dt .acts{width:100%}:is(#dash,#own) .dt .acts>*{flex:1 1 100%}}
+/* support chat (mock) and the owner's inbox */
+#help{position:fixed;right:18px;bottom:18px;z-index:9;display:none;align-items:center;gap:9px;min-height:52px;padding:0 20px;border-radius:99px;background:#f3f1ec;color:#111;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body.below #help:not([hidden]){display:inline-flex}#help:hover{background:#fff}
+#help.new::after,.dot{content:"";width:12px;height:12px;border-radius:50%;background:#a3231a}#help.new::after{position:absolute;top:0;right:4px;border:2px solid #fff;width:16px;height:16px}
+#chat{position:fixed;z-index:20;right:18px;bottom:18px;width:min(410px,calc(100vw - 24px));height:min(660px,calc(100vh - 100px));height:min(660px,calc(100svh - 100px));display:flex;flex-direction:column;background:#161717;border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden}
+#chat[hidden]{display:none}#chat:focus{outline:none}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 10px 14px 18px;border-bottom:1px solid var(--line)}.ch div{margin-right:auto}.ch b{display:block;line-height:1.25}.ch span{font-size:14px;color:var(--mut)}.ch .x{width:44px;height:44px;font-size:24px}
+#clog{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.m{max-width:86%;padding:10px 14px;border-radius:14px;background:#2a2c2c;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;font-size:15.5px;line-height:1.45}
+.m.me{align-self:flex-end;background:var(--g);color:#0a0f05}.m.hu{background:#f3f1ec;color:#111}.m small{display:block;font-size:13px;opacity:.75;font-weight:700;margin-bottom:2px}
+.m.sys{align-self:stretch;max-width:none;background:none;border:1px solid var(--line);color:#dedbd4}.m.sos{align-self:stretch;max-width:none;background:#a3231a;color:#fff;font-weight:600}
+#chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}#chips:empty{display:none}
+#chips button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600;text-align:left}#chips button:hover{border-color:var(--g)}
+#say{display:flex;gap:8px;padding:12px 14px 6px;border-top:1px solid var(--line)}#say .txt{margin:0;min-width:0}#say .btn{min-height:48px;padding:0 18px}#say+.fine{padding:0 16px 12px;font-size:13px}
+#oI{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-top:16px}
+.tkt{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:16px;background:#161717}.tkt.urg{border:2px solid #ff6a5c}
+.tkt .top{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.tkt .top b{margin-right:auto;overflow-wrap:anywhere}.tag.red{background:#a3231a;border-color:#a3231a;color:#fff}
+.tkt p{margin-top:8px;font-size:15px;overflow-wrap:anywhere}.tkt .thr{flex:1;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin:12px 0;overscroll-behavior:contain}
+.tkt .m{font-size:14.5px;padding:8px 12px}.tkt .m.me{background:#2f3b1c;color:var(--ink);align-self:flex-start}.tkt .m.hu{align-self:flex-end}
+.tkt form{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.tkt .txt{flex:1 1 170px;width:auto;margin:0}.tkt .btn{min-height:48px;padding:0 20px}
+@media(max-width:560px){#chat{right:8px;bottom:8px;width:calc(100vw - 16px);height:calc(100vh - 92px);height:calc(100svh - 92px)}#help{right:12px;bottom:18px;padding:0 16px}body:not(.on) #help{bottom:88px}body #toast{bottom:88px}body:not(.on) #toast{bottom:154px}}
+/* footer, report window, toast */
+footer>div{max-width:42ch}footer h3{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px}
+#modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
+#mbox{width:100%;max-width:620px;max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);overflow:auto;padding:clamp(20px,4vw,30px);background:#161717;border:1px solid rgba(255,255,255,.2);border-radius:16px}
+#mbox h2{font-size:26px;font-weight:600;margin-top:6px}
+.rep{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.rep td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}.rep td:first-child{color:var(--mut);padding-right:16px}.rep td:last-child{text-align:right;font-weight:700}
+.mact{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,calc(100% + 40px));opacity:0;padding:14px 22px;border-radius:99px;background:var(--ink);color:#111;font-weight:700;transition:transform .35s,opacity .35s;width:max-content;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<div id="studio" aria-hidden="true"></div>
+<canvas id="gl" aria-label="3D view of a construction site powered by a SiteVolt battery container"></canvas>
+<div id="shade" aria-hidden="true"></div>
+<div id="pins" aria-hidden="true"></div>
+<!-- LOGIN -->
+<section id="v-login" hidden>
+  <div class="login">
+    <div class="lart">
+      <a class="brand" href="#home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="#b8ff3c"/><path d="M14.5 4L7 14h5l-1 8 8-10h-5.500z" fill="#0a0f05"/></svg><span>SiteVolt<small>Powered by Gentari</small></span></a>
+      <h1 id="lH">Your site office's power, on one screen.</h1>
+      <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs><radialGradient id="lg1"><stop offset="0" stop-color="#b8ff3c" stop-opacity=".45"/><stop offset="1" stop-color="#b8ff3c" stop-opacity="0"/></radialGradient></defs>
+        <ellipse cx="330" cy="330" rx="260" ry="60" fill="url(#lg1)"/>
+        <rect x="0" y="320" width="600" height="40" fill="#0a0f0c"/>
+        <g fill="#13243a" stroke="#2a4a6e" stroke-width="2"><path d="M40 320l30-40h120l-30 40z"/><path d="M90 320l30-40h120l-30 40z" opacity=".8"/></g>
+        <rect x="250" y="210" width="280" height="110" rx="4" fill="#e2e8e1"/>
+        <g stroke="#bcc6bd" stroke-width="3"><path d="M270 216v98M290 216v98M310 216v98M330 216v98M350 216v98M370 216v98M390 216v98M410 216v98M430 216v98M450 216v98M470 216v98M490 216v98M510 216v98"/></g>
+        <rect x="250" y="306" width="280" height="6" fill="#b8ff3c"/>
+        <rect x="282" y="236" width="150" height="42" rx="6" fill="#0b100d"/>
+        <text x="296" y="265" font-family="Sora,sans-serif" font-weight="800" font-size="20" fill="#b8ff3c">SiteVolt</text>
+        <circle cx="505" cy="236" r="6" fill="#b8ff3c"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <div class="lform">
+      <form id="loginForm" autocomplete="off">
+        <h2>Sign in</h2>
+        <div class="pre" id="lRole" role="group" aria-label="Who is signing in"><button type="button" data-r="contractor" aria-pressed="true">Contractor</button><button type="button" data-r="owner" aria-pressed="false">SiteVolt owner</button></div>
+        <p class="fine">Demo only: any email and password work. Please don't type a real password. This browser keeps a list of demo sign-ins for the owner view.</p>
+        <label for="lEmail">Work email<input class="txt" id="lEmail" type="email" placeholder="you@company.com.my" required></label>
+        <label for="lCo"><span id="lCoT">Company</span><input class="txt" id="lCo" type="text" maxlength="80" placeholder="e.g. Demo Builders Sdn Bhd"></label>
+        <label for="lPw">Password<input class="txt" id="lPw" type="password" placeholder="Any password" required></label>
+        <button class="btn" type="submit">Sign in</button>
+        <button class="btn ghost" type="button" id="demoBtn">Use the demo contractor account</button>
+        <p class="fine"><a href="#home">Browse the site without signing in</a></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<nav id="nav">
+  <a class="brand" href="#site"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="#b8ff3c"/><path d="M14.5 4L7 14h5l-1 8 8-10h-5.500z" fill="#0a0f05"/></svg><span>SiteVolt<small>Powered by Gentari</small></span></a>
+
+  <button class="go" data-go="open">Inside the unit</button>
+  <a class="go" href="#how">How it works</a>
+  <a class="go" href="#need">Calculator</a>
+  <a class="go" href="#method">Two methods</a>
+  <a class="go" href="#compare">Cost</a>
+  <a class="go" href="#check">Decision</a>
+  <a class="go" href="#plan">Plan</a>
+  <a class="help" id="acct" href="#login">Sign in</a>
+  <button class="sw" id="sw1" aria-pressed="false" aria-label="Site power"><i></i><span>Off</span></button>
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+</nav>
+
+<!-- HOME -->
+<div id="v-home">
+<main>
+  <section id="site">
+    <div class="first">
+      <h1>Kill the diesel.</h1>
+      <p class="lede" id="lede">This site office has no power yet. Look around with your torch, then switch the battery on.</p>
+      <button class="sw big" id="sw2" aria-pressed="false"><i></i><span>Switch on</span></button>
+      <div class="foot1">
+        <button class="textb" data-go="open">Look inside the unit</button>
+        <div class="load"><b class="num" id="kw">0 kW</b><span id="kwt">site office load</span></div>
+      </div>
+    </div>
+  </section>
+  <section id="inside">
+    <div class="stick"><div id="ui">
+      <h2>Every part in plain sight.</h2>
+      <ol id="parts"></ol>
+      <button class="textb" id="take">Put it together</button>
+      <p id="count">Ten parts, one 20 ft container</p>
+      <div id="panel" aria-live="polite">
+        <h3 id="pn"></h3><p id="pd"></p><dl id="ps"></dl>
+        <div class="row"><button class="textb" id="next">Next part</button><button class="textb" id="back">Show all parts</button></div>
+      </div>
+    </div></div>
+  </section>
+</main>
+<section class="sec" id="what"><div class="in">
+  <div class="strip"><span>Built for <b>CIDB G7</b> contractors</span><span><b>0 L</b> diesel stored on site</span><span>Under <b>60 dB(A)</b> at 7 m</span><span><b>ESG-ready</b> energy exports</span></div>
+  <div class="what">
+    <h2>Battery power for your site office, swapped before it runs out.</h2>
+    <div class="facts">
+      <div><b>Battery first</b><span>A Gentari battery unit takes the generator's place beside the office cabins.</span></div>
+      <div><b>Solar as support</b><span>Panels on the cabin roofs slow the drain, so the battery needs fewer swaps.</span></div>
+      <div><b>Sized from data</b><span>The office equipment list decides the battery size, the swap days and the cost.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="how"><div class="in">
+  <h2>Four steps, no refuelling.</h2>
+  <ol class="steps">
+    <li><b>Estimate</b><h3>List the office equipment</h3><p>The calculator works out daily kWh and the right battery size.</p></li>
+    <li><b>Deliver</b><h3>One lorry</h3><p>The charged battery arrives and connects to the office board. Panels go on the cabin roofs.</p></li>
+    <li><b>Swap</b><h3>Changed at 30%</h3><p>SiteVolt watches the charge and brings a full battery before the old one is empty.</p></li>
+    <li><b>Report</b><h3>Export the record</h3><p>Download kWh, solar share and CO₂ avoided from the dashboard, ready for ESG.</p><a href="#dashboard">See the demo dashboard</a></li>
+  </ol>
+  <div id="video">
+    <div>
+      <h3>Watch a site office switch off diesel.</h3>
+      <p class="sub">One office, before and after. The generator fails and everyone has to stop. Then a battery unit takes over and the lights stay on.</p>
+      <details class="own"><summary>Read the story instead</summary>
+        <p>At 7:40 pm a site office is working on a diesel generator. The lights flicker, the generator stops and the office goes dark. There are no lights, computers or aircon.</p>
+        <p>They change to SiteVolt. A crane lowers one charged battery unit into place and the office has power again, with no fumes on site. A full battery arrives before this one runs low.</p>
+        <p>For one medium office, the calculator estimates 1.86 t of CO₂ a month with diesel and 1.01 t with SiteVolt, about 45% less. The battery is charged from the grid in that estimate.</p>
+      </details>
+    </div>
+    <div class="vid" id="vid">
+      <button class="play" id="playBtn" aria-label="Play video">▶</button>
+      <div class="vcap"><b>From blackout to battery</b><span class="fine" id="vNote">Animated film, 1 min 7 s, with sound</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="need"><div class="in">
+  <h2>How much power does your site office use?</h2>
+  <p class="sub">Pick the closest office, then change the numbers to match yours. Everything below follows this list. Cranes, hoists and pumps are not included. SiteVolt is for sites with no grid supply.</p>
+  <div class="pre" id="pres"></div>
+  <div class="need">
+    <div><div id="eqs"></div>
+      <div class="opts"><label for="fCab" style="grid-column:1/-1">Office cabins<input class="txt" id="fCab" type="number" min="1" max="20" inputmode="numeric"></label><label for="fDays">Working days a month<input class="txt" id="fDays" type="number" min="1" max="31" inputmode="numeric"></label><label for="fDie">Diesel price, RM per litre<input class="txt" id="fDie" type="number" min="0.5" max="10" step="0.05" inputmode="decimal"></label></div>
+    </div>
+    <div class="res">
+      <div class="huge num" id="nD"></div><b>kWh a day</b>
+      <div class="box" aria-hidden="true"><i id="nB"></i><span id="nBt"></span></div>
+      <p class="fine" id="nC"></p>
+      <dl class="kv"><div><dt>Connected load</dt><dd class="num" id="nP"></dd></div><div><dt>Energy a month</dt><dd class="num" id="nM"></dd></div><div><dt>Battery unit</dt><dd class="num" id="nU"></dd></div><div><dt>Battery swap</dt><dd class="num" id="nS"></dd></div></dl>
+      <a class="btn" href="#method">See how it is worked out</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="method"><div class="in">
+  <h2>Two ways to size the same office.</h2>
+  <p class="sub">The usual way adds up the equipment. SiteVolt looks at how much energy the office uses in a day.</p>
+  <div class="two">
+    <div class="mcol"><h3>Baseline: usual generator sizing</h3><span class="ans num" id="mA"></span><dl class="kv" id="mAl"></dl></div>
+    <div class="mcol p"><h3>Proposed: SiteVolt sizing</h3><span class="ans num" id="mB"></span><dl class="kv" id="mBl"></dl></div>
+  </div>
+</div></section>
+
+<section class="sec" id="compare"><div class="in">
+  <h2 id="cT"></h2>
+  <p class="sub" id="cS"></p>
+  <div class="cmp">
+    <div><div id="drums" role="img" aria-label="Diesel drums burned in three months"></div><p class="dcap"><b class="num" id="cL"></b>of diesel burned at the office in 3 months.</p></div>
+    <div><div id="mets"></div><label for="fChg" class="fine" style="display:block;margin-top:14px">How the battery is charged<select class="txt" id="fChg"><option value="grid">Normal grid electricity</option><option value="solar">Gentari solar (target, not confirmed)</option></select></label></div>
+  </div>
+  <p class="fine" style="margin-top:36px"><a href="#sources">Where these numbers come from</a></p>
+</div></section>
+
+<section class="sec" id="check"><div class="in">
+  <h2>Check the result before anyone signs.</h2>
+  <p class="sub">A second estimate and four checks. The computer suggests. A person decides.</p>
+  <div class="two">
+    <div><h3>Second estimate from similar offices</h3><span class="huge num" id="aiN" style="display:block;font-size:clamp(44px,5vw,68px);margin-top:14px"></span><b>kWh a day</b><p style="margin-top:12px" id="aiT"></p><table class="sim" id="aiS"></table><p class="fine" style="margin-top:14px" id="aiF"></p></div>
+    <div><h3>Result checks</h3><ul class="chk" id="chkL"></ul></div>
+  </div>
+  <div class="dec"><h3 style="font-size:26px" id="recT"></h3><p class="sub" id="recS" style="margin-top:10px"></p>
+    <div style="margin-top:18px" id="tks">
+      <label class="tk"><input type="checkbox"> The equipment list matches the real site office</label>
+      <label class="tk"><input type="checkbox"> The diesel price and generator quote are from this week</label>
+      <label class="tk"><input type="checkbox"> The site has no grid supply and needs its own power</label>
+      <label class="tk"><input type="checkbox"> A competent electrical person has confirmed the size</label>
+    </div>
+    <div class="acts" style="margin-top:20px"><button class="btn" id="dOk">QS: put SiteVolt in the preliminaries</button><button class="btn ghost" id="dNo">QS: keep the usual supply</button><a class="btn ghost" href="#survey">Ask for a site survey</a></div>
+    <div id="decOut" role="status" hidden></div>
+  </div>
+</div></section>
+
+<section class="sec" id="plan"><div class="in">
+  <h2>One price for <span class="pm">3</span> months, swaps included.</h2>
+  <div class="two">
+    <div>
+      <div class="price"><b class="num" id="prS"></b><span id="prSt"></span></div>
+      <div class="price"><b class="num" id="prK"></b><span>for each kWh above<br>the included amount</span></div>
+      <div class="sizes" id="szL"></div>
+      <ul style="margin-top:0"><li>Battery unit, cabin roof solar and delivery</li><li>All battery swaps and monitoring</li><li>Dashboard and monthly ESG data</li><li>Support chat, with a person behind it</li></ul>
+      <div class="acts"><a class="btn" href="#survey">Request a site survey</a><button class="btn ghost" id="startP">Start demo plan</button></div>
+      <p class="fine" id="startN" style="margin-top:14px">Demo only, no payment is taken. Prices are sample figures.</p>
+    </div>
+    <div class="bill"><h3>Your first <span class="pm">3</span> months</h3><p class="fine" id="bS" style="color:var(--mut);margin:6px 0 16px"></p><div id="bL"></div><div class="tot"><span>Total for <span class="pm">3</span> months</span><b class="num" id="bT"></b></div><p id="bD" style="margin-top:14px"></p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="faq"><div class="in">
+  <div class="split">
+  <div><h2>What contractors ask first</h2><p class="sub">Warning levels, response times and replacement terms are proposals for this student prototype.</p></div>
+  <div class="qs">
+    <details name="q" open><summary>Does it run the tower crane?</summary><p>No. This version is for the site office only: air conditioning, lights, computers, printers, Wi-Fi and CCTV. Cranes, hoists, pumps and welding sets need a separate supply.</p></details>
+    <details name="q"><summary>Which sites is it for?</summary><p>Site offices with no grid supply, which would normally rent a diesel generator. A site that already has grid supply probably does not need SiteVolt.</p></details>
+    <details name="q"><summary>What happens on cloudy days?</summary><p id="q2"></p></details>
+    <details name="q"><summary>Could the office lose power before a swap?</summary><p id="q3"></p></details>
+    <details name="q"><summary>Who fixes it if it breaks down?</summary><p>We do, and it is part of the plan. The unit is watched remotely, so many faults can be found before anyone visits. Our proposed target is an engineer on site within 4 hours in the Klang Valley, and a replacement unit if it cannot be repaired that day.</p></details>
+    <details name="q"><summary>Is the battery safe beside an office?</summary><p>No lithium battery is free of risk. This one is designed around lithium iron phosphate cells, which <a href="https://www.pnnl.gov/sites/default/files/media/file/Energy%20Storage%20Safety%20and%20Risk%20Mitigation.pdf" target="_blank" rel="noopener">start to overheat at a higher temperature and release less energy</a> if they fail. Each cell is monitored, and the container has gas and heat detection with automatic fire suppression.</p><p>If you ever see smoke, move everyone away, call 999 and do not open the container.</p></details>
+  </div>
+  </div>
+  <div class="split" id="sources">
+    <div><h2>Where these numbers come from</h2><p class="sub">Published figures are linked. The rest are our own assumptions. Checked 26 December 2026.</p></div>
+    <div class="qs">
+      <details name="s" id="srcD"><summary>Published figures</summary><ul class="src" id="srcL"></ul></details>
+      <details name="s"><summary>Our assumptions</summary><ul class="src" id="srcA"></ul></details>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="survey"><div class="in">
+  <h2>Ready to pull the plug on diesel?</h2>
+  <p class="sub">Start with a site survey. An engineer checks the office loads, lorry access and cabin roofs before you pay for anything. Your calculator numbers go with the request.</p>
+  <div class="need" style="margin-top:44px">
+    <div>
+      <form id="svForm" autocomplete="off">
+        <label for="svN">Your name<input class="txt" id="svN" maxlength="80" required></label>
+        <label for="svC">Company<input class="txt" id="svC" maxlength="80" required></label>
+        <label for="svE">Work email<input class="txt" id="svE" type="email" maxlength="120" placeholder="you@company.com.my" required></label>
+        <label for="svL">Site location<input class="txt" id="svL" maxlength="120" placeholder="e.g. Shah Alam, Selangor" required></label>
+        <label for="svD">Power needed from<input class="txt" id="svD" type="date" required></label>
+        <label for="svP">Power on site today<select class="txt" id="svP"><option>Diesel generator</option><option>Grid supply</option><option>Both</option><option>Nothing yet</option></select></label>
+        <p class="fine wide">Prototype: this request is not sent to anyone. Only this browser keeps it, for the owner view. Please use made-up details.</p>
+        <button class="btn wide">Request a site survey</button>
+      </form>
+      <div id="svDone" tabindex="-1" hidden></div>
+    </div>
+    <div class="res"><h3>Going with your request</h3><dl class="kv" id="svS"></dl><a class="btn ghost" href="#need">Change these numbers</a></div>
+  </div>
+</div></section>
+</div>
+
+<!-- DASHBOARD: only shown after login -->
+<div id="v-dashboard" hidden>
+<section class="sec" id="dash"><div class="in">
+  <div class="dt"><div><h2>Your site office, right now</h2><p class="sub" id="dS"></p></div><div class="acts"><select class="txt" id="dSite" aria-label="Site"><option>Sample site office A</option><option>Sample site office B</option></select><button class="btn" id="repBtn">Download ESG report</button><button class="btn ghost" id="outBtn">Sign out</button></div></div>
+  <div class="live"><div><span>Drawing now</span><b class="num" id="lK"></b></div><div><span>Battery</span><b class="num" id="lB"></b><em><i id="lBb"></i></em></div><div><span>Solar input</span><b class="num" id="lS"></b></div><div><span>Diesel avoided this plan</span><b class="num" id="lD"></b></div></div>
+  <div class="dg">
+    <div><div class="hd"><h3>Energy used</h3><div class="pre"><button id="v30" aria-pressed="true">Last 30 days</button><button id="v1" aria-pressed="false">Today</button></div></div>
+      <p id="read" class="num"></p><svg id="chart" role="img" aria-label="Energy use chart"></svg><div class="key"><span><i style="background:var(--g)"></i>Roof solar</span><span><i style="background:#8d9290"></i>Battery</span></div></div>
+    <div><h3>This 3-month plan</h3><dl class="kv" id="dB"></dl>
+      <label for="cap" style="font-weight:600">Warn me when the plan passes <output id="capO" class="num"></output></label><input type="range" id="cap" min="1000" max="30000" step="250"><p class="warn" id="capW"></p></div>
+    <div><h3>Where it goes</h3><div id="dE" style="margin-top:14px"></div></div>
+    <div><h3>Unit health</h3><dl class="kv"><div><dt>Battery temperature</dt><dd class="num" id="hT"></dd></div><div><dt>Inverter</dt><dd>Normal</dd></div><div><dt>Output panel</dt><dd>All circuits closed</dd></div><div><dt>Fire system</dt><dd>Armed</dd></div></dl><button class="btn ghost" data-chat style="margin-top:20px">Ask support</button></div>
+  </div>
+  <p class="fine" style="margin-top:36px">Sample account. Readings are made up from the equipment in your <a href="#need">power calculator</a>.</p>
+</div></section>
+</div>
+
+<!-- OWNER: who signed in, survey requests and every battery. Only shown after the owner login -->
+<div id="v-owner" hidden>
+<section class="sec" id="own"><div class="in">
+  <div class="dt"><div><h2>Every site office, right now</h2><p class="sub" id="oS"></p></div><div class="acts"><button class="btn" id="oCsv">Download this list</button><button class="btn ghost" id="oOut">Sign out</button></div></div>
+  <div class="live"><div><span>Contractor sign-ins today</span><b class="num" id="oA"></b><small id="oA2"></small></div><div><span>New survey requests</span><b class="num" id="oB"></b><small id="oB2"></small></div><div><span>Swaps due in 3 days</span><b class="num" id="oC"></b><small id="oC2"></small></div><div><span>Plans running</span><b class="num" id="oD"></b><small id="oD2"></small></div></div>
+  <div style="margin-top:44px"><div class="hd"><h3>Support inbox</h3><span class="tag" id="oN"></span></div><div id="oI"></div></div>
+  <div class="dg">
+    <div><div class="hd"><h3>Sign-ins and activity</h3><div class="pre" id="oF"><button data-f="all" aria-pressed="true">Everyone</button><button data-f="me" aria-pressed="false">This browser</button></div></div>
+      <p class="fine" style="margin-top:12px">Contractor sign-ins a day, last 14 days</p><div class="mini num" id="oM" role="img"></div>
+      <div class="key"><span><i style="background:var(--g)"></i>This browser</span><span><i style="background:#8d9290"></i>Sample</span></div>
+      <ul class="log" id="oL"></ul></div>
+    <div><h3>Survey requests</h3><ul class="log" id="oR"></ul></div>
+  </div>
+  <div style="margin-top:52px"><h3>Batteries on site</h3><div class="fl" id="oT" style="margin-top:14px"></div></div>
+  <p class="fine" style="margin-top:36px;max-width:75ch">Demo view. It can only see sign-ins, requests and support chats from this browser. Contractors A to G are samples. <button class="textb" id="oClr" style="font-size:14px">Clear this browser's records</button></p>
+</div></section>
+</div>
+
+<footer id="foot">
+  <div><h3>SiteVolt, powered by Gentari</h3><p>Battery power rental for temporary site offices in the Klang Valley.</p></div>
+  <div><h3>Explore</h3><ul><li><a href="#how">How it works</a></li><li><a href="#need">Calculator</a></li><li><a href="#compare">Cost</a></li><li><a href="#plan">Plan</a></li><li><a href="#survey">Site survey</a></li><li><a href="#faq">Questions</a></li><li><a href="#sources">Sources</a></li><li><a href="#dashboard">Contractor demo</a></li><li><a href="#owner">Owner demo</a></li></ul></div>
+  <div><h3>Contact (sample)</h3><p>hello@sitevolt.example<br>+60 3-5555 0123<br>Petaling Jaya, Selangor</p><p><button class="textb" data-chat>Open support chat</button></p></div>
+  <div><h3>About this page</h3><p>Student prototype. Logins, payments, prices, specs and data are mock. Not an official Gentari website.</p></div>
+</footer>
+<div id="tor" aria-hidden="true"></div>
+<button class="btn" id="offp">Power is off. Switch on</button>
+<!-- SUPPORT CHAT: a mock. The answers are scripted in reply() and nothing leaves the browser -->
+<button id="help" data-chat aria-label="Support chat" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 17 14H9l-4.500 4V14H3a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 3 3z" fill="currentColor"/></svg><span>Support</span></button>
+<section id="chat" role="dialog" aria-label="Support chat" tabindex="-1" hidden>
+  <div class="ch"><div><b id="chN"></b><span id="chS"></span></div><button class="x" id="chX" aria-label="Close support chat">×</button></div>
+  <div id="clog" role="log" aria-live="polite"></div>
+  <div id="chips"></div>
+  <form id="say" autocomplete="off"><input class="txt" id="msg" maxlength="1000" placeholder="Describe the problem" aria-label="Message"><button class="btn">Send</button></form>
+  <p class="fine">Demo chat, kept only in this browser. In a real emergency, call 999.</p>
+</section>
+<div id="tip" aria-hidden="true"></div>
+<div id="modal" hidden><div role="dialog" aria-modal="true" aria-label="ESG energy report" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ======= EDIT ME: prices, video and assumptions. Every section reads these. ======= */
+/* Proposed prices: kwh = battery size, sub = RM for each 3-month term, inc = kWh included, excess = RM per kWh above that */
+const PRICE = {months: 3, excess: 1.20, sizes: [{n: 'S', kwh: 250, sub: 7800, inc: 2700}, {n: 'M', kwh: 500, sub: 13800, inc: 7000}, {n: 'L', kwh: 1000, sub: 22200, inc: 13500}]};
+/* The name shown on the owner dashboard when the demo owner account is used */
+const OWNER = 'SiteVolt owner';
+/* The film: a video file kept beside this page, or a YouTube or Vimeo link */
+const VIDEO_URL = 'sitevolt-film.mp4';
+/* Figures (sources are listed on the page): litres per kWh, RM per litre, kg CO2 per litre, kg CO2 per grid kWh, servicing RM a month,
+   generator sizes [kVA, RM a month], charge left at swap, shortest gap between swaps (working days), roof m2 per cabin, kWp per m2, kWh a day per kWp,
+   battery output kW, kg CO2 per swap trip, noise in dB(A) */
+const K = {lpk: .30, die: 4.22, co2L: 2.66, grid: .74, serv: 700, gen: [[20, 1080], [30, 1447], [45, 1820], [60, 1922], [100, 2566], [150, 3024], [250, 3888]], low: .3, gap: 7, roof: 15, kwpM2: .21, yield: 3.6, outKw: 50, trip: 50, noiseD: 75, noiseS: 60};
+window.SV = {};   // lets the 3D scene and the rest of the page talk to each other
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const T = window.THREE, B = document.body;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V = (x, y, z) => new T.Vector3(x, y, z);
+let on = false, time = 0;               // time = seconds along the power-up sequence
+const END = 7.2;
+
+/* ===== The ten parts: words and sample specs ===== */
+const PARTS = [
+  ['solar', 'Rooftop solar', 'Panels here and on the cabin roofs support the battery in the day, so it needs fewer swaps.', [['Array', 'About 3 kWp a roof'], ['Role', 'Support only']]],
+  ['shell', 'Container shell', 'A standard 20 ft steel box. It arrives on one lorry, lifts by crane and locks at the end doors.', [['Format', '20 ft ISO'], ['Noise at 7 m', '< 60 dB(A)']]],
+  ['fire', 'Fire suppression', 'Detectors along the ceiling watch for heat and gas. The cylinder floods the container if they trip.', [['Release', 'Automatic'], ['Fuel stored', 'None']]],
+  ['cool', 'Cooling unit', 'Two fans and a coolant loop hold the cells at a steady temperature through the Malaysian afternoon.', [['Cell target', '25–30 °C'], ['Runs', 'On demand']]],
+  ['racks', 'Battery racks', 'Four racks, eight modules each. This is the main supply for the site office. The unit is swapped at 30% charge.', [['Capacity', '500 kWh (size M)'], ['Modules', '32']]],
+  ['module', 'Battery module', 'Slide one out and lift the lid: sixteen lithium iron phosphate cells joined by copper busbars.', [['Cells', '16 in series'], ['Energy', '15.6 kWh'], ['Voltage', '51.2 V']]],
+  ['bms', 'Battery brain', 'The management board reads every cell, balances them and sends kWh and CO₂ data to your dashboard.', [['Data log', 'Every 15 min'], ['Watch', '24/7 remote']]],
+  ['inv', 'Inverter', 'Turns stored DC into the AC the office runs on, and back again when solar is charging.', [['Output', '50 kW'], ['Frequency', '50 Hz']]],
+  ['out', 'Output panel', 'Breakers above, sockets below. The office cabins plug in here.', [['Supply', '415 V 3-phase'], ['Protection', 'Per circuit']]],
+  ['base', 'Steel base', 'A welded frame with fork pockets and cable trays. It spreads the weight so a level pad is enough.', [['Footprint', '6.06 × 2.44 m'], ['Lift', 'Fork or crane']]]
+].map(([id, name, text, spec]) => ({id, name, text, spec}));
+
+function start() {
+/* ---------- renderer ---------- */
+T.ColorManagement.legacyMode = false;
+const canvas = $('#gl');
+const R = new T.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
+R.setClearColor(0, 0); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+let W = 1, H = 1, quality = 1;
+const camA = new T.PerspectiveCamera(36, 1, .5, 400), camB = new T.PerspectiveCamera(24, 1, .5, 120);
+
+/* studio reflections: a dark room with softboxes */
+const env = (() => {
+  const s = new T.Scene(), add = (w, h, x, y, z, v) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color: new T.Color(v, v, v), side: T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.add(new T.Mesh(new T.BoxGeometry(40, 40, 40), new T.MeshBasicMaterial({color: 0x1a1a1b, side: T.BackSide})));
+  add(16, 7, 0, 16, 2, 7); add(3, 18, -17, 3, 3, 9); add(5, 14, 17, 4, -6, 5); add(14, 3, 2, 3, 18, 2.2); add(24, 5, 0, -2, -18, 2.4);
+  const p = new T.PMREMGenerator(R), t = p.fromScene(s, .03).texture; p.dispose(); return t;
+})();
+
+/* ---------- geometry helpers ---------- */
+const gc = {};
+function rbox(w, h, d, r = .02) {           // box with softly bevelled edges
+  const k = [w, h, d, r].join(); if (gc[k]) return gc[k];
+  r = Math.min(r, w / 2.2, h / 2.2, d / 2.2); const b = r * .6, c = r, x = w / 2 - b, y = h / 2 - b, s = new T.Shape();
+  s.moveTo(-x + c, -y); s.lineTo(x - c, -y); s.quadraticCurveTo(x, -y, x, -y + c); s.lineTo(x, y - c); s.quadraticCurveTo(x, y, x - c, y); s.lineTo(-x + c, y); s.quadraticCurveTo(-x, y, -x, y - c); s.lineTo(-x, -y + c); s.quadraticCurveTo(-x, -y, -x + c, -y);
+  const g = new T.ExtrudeGeometry(s, {depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 2, curveSegments: 3}); g.translate(0, 0, -(d / 2 - b)); return gc[k] = g;
+}
+const cyl = (r, h, n = 24, r2 = r) => gc['c' + [r, h, n, r2]] ||= new T.CylinderGeometry(r2, r, h, n);
+function put(p, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; p.add(m); return m; }
+const dummy = new T.Object3D(), UP = V(0, 1, 0);
+function bars(p, list, r, mat, shadow = true) {   // many thin members between point pairs, one draw call
+  const m = new T.InstancedMesh(new T.BoxGeometry(r * 2, 1, r * 2), mat, list.length), a = V(), b = V();
+  list.forEach((l, i) => { a.set(l[0], l[1], l[2]); b.set(l[3], l[4], l[5]); dummy.position.copy(a).add(b).multiplyScalar(.5); dummy.scale.set(1, a.distanceTo(b), 1); dummy.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize()); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); });
+  dummy.rotation.set(0, 0, 0); m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; p.add(m); return m;
+}
+function boxes(p, list, mat, shadow = true) {     // [w,h,d,x,y,z,ry]
+  const m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, list.length);
+  list.forEach((l, i) => { dummy.position.set(l[3], l[4], l[5]); dummy.scale.set(l[0], l[1], l[2]); dummy.rotation.set(0, l[6] || 0, 0); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); });
+  dummy.rotation.set(0, 0, 0); m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; p.add(m); return m;
+}
+function tex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const glowTex = tex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.2, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+function glow(p, color, size, x, y, z) { const s = new T.Sprite(new T.SpriteMaterial({map: glowTex, color, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false})); s.scale.setScalar(size); s.position.set(x, y, z); p.add(s); return s; }
+
+/* ---------- the unit ---------- */
+const labelTex = tex(1024, 256, () => {}), pvTex = tex(512, 288, (g, w, h) => {
+  g.fillStyle = '#0a1018'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 6; j++) { const l = g.createLinearGradient(i * 51, 0, i * 51 + 51, 48); l.addColorStop(0, '#16202e'); l.addColorStop(1, '#0c131d'); g.fillStyle = l; g.fillRect(i * 51.2 + 1.5, j * 48 + 1.5, 48.2, 45); }
+  g.strokeStyle = 'rgba(200,214,230,.35)'; g.lineWidth = 1; for (let j = 0; j < 6; j++) [12, 24, 36].forEach(k => { g.beginPath(); g.moveTo(0, j * 48 + k); g.lineTo(w, j * 48 + k); g.stroke(); });
+});
+function drawLabel() { const c = labelTex.image, g = c.getContext('2d'); g.clearRect(0, 0, 1024, 256); g.fillStyle = '#f3f1ec'; g.font = '700 168px Sora, sans-serif'; g.textBaseline = 'middle'; g.letterSpacing = '-8px'; g.fillText('SiteVolt', 118, 132); g.fillStyle = '#b8ff3c'; g.beginPath(); [[62, 46], [8, 146], [46, 146], [36, 214], [96, 108], [56, 108]].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); labelTex.needsUpdate = true; }
+drawLabel(); document.fonts && document.fonts.load('700 168px Sora').then(drawLabel, () => {});
+
+// join every static mesh of a group that shares a material, so a part costs a few draw calls and not hundreds
+function mergeInto(c, own) {
+  c.updateWorldMatrix(true, true); const inv = c.matrixWorld.clone().invert(), by = new Map();
+  const walk = n => { for (const k of n.children) { if (own.includes(k)) continue; if (k.isMesh) by.set(k.material, [...(by.get(k.material) || []), k]); walk(k); } }; walk(c);
+  const keep = c.children.filter(k => own.includes(k)); c.clear(); keep.forEach(k => c.add(k));
+  by.forEach((ms, mat) => {
+    const gs = ms.map(m => { const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); return g.applyMatrix4(inv.clone().multiply(m.matrixWorld)); }), out = new T.BufferGeometry();
+    for (const [a, n] of [['position', 3], ['normal', 3], ['uv', 2]]) { const arr = new Float32Array(gs.reduce((t, g) => t + g.attributes[a].count * n, 0)); let i = 0; gs.forEach(g => { arr.set(g.attributes[a].array, i); i += g.attributes[a].count * n; }); out.setAttribute(a, new T.BufferAttribute(arr, n)); }
+    gs.forEach(g => g.dispose()); const m = new T.Mesh(out, mat); m.castShadow = m.receiveShadow = true; m.castShadow = !mat.map || mat.map !== labelTex; c.add(m);
+  });
+}
+function buildUnit(which) {
+  const root = new T.Group(), P = {};
+  const part = id => {
+    const g = new T.Group(); g.userData.id = id; root.add(g);
+    const mats = {}, o = {id, g, mats, k: 1};
+    o.m = (c, rough = .5, metal = .3, x = {}) => { const key = c + '|' + rough + metal + JSON.stringify(Object.keys(x)) + (x.emissiveIntensity || '') + (x.emissive || ''); if (mats[key]) return mats[key]; const m = new T.MeshStandardMaterial({color: c, roughness: rough, metalness: metal, envMap: env, envMapIntensity: 1, ...x}); m.userData = {c: m.color.clone(), e: m.emissiveIntensity}; return mats[key] = m; };
+    return P[id] = o;
+  };
+  const want = id => !which || which.includes(id), LIME = {emissive: 0xb8ff3c, emissiveIntensity: 1.6};
+
+  if (want('base')) { const o = part('base'), g = o.g, k = o.m(0x232425, .45, .7), d = o.m(0x101112, .7, .4);
+    put(g, rbox(6.1, .2, .14, .02), k, 0, .1, 1.16); put(g, rbox(6.1, .2, .14, .02), k, 0, .1, -1.16);
+    put(g, rbox(.14, .2, 2.4, .02), k, 2.99, .1, 0); put(g, rbox(.14, .2, 2.4, .02), k, -2.99, .1, 0);
+    for (let x = -2.5; x <= 2.5; x += .5) put(g, rbox(.07, .13, 2.24, .01), k, x, .08, 0);
+    put(g, rbox(5.86, .025, 1.5, .008), o.m(0x3a3b3c, .38, .8), 0, .19, -.38);
+    put(g, rbox(5.86, .02, .5, .008), d, 0, .165, .8);
+    [-.75, .75].forEach(x => put(g, rbox(.42, .12, .02, .01), d, x, .1, 1.235));
+    for (let i = 0; i < 5; i++) { const c = put(g, cyl(.022, 5.3, 8), i === 2 ? o.m(0xb8ff3c, .5, 0) : i === 4 ? o.m(0xb3261c, .5, 0) : d, 0, .2, .64 + i * .075); c.rotation.z = Math.PI / 2; }
+    for (let x = -2.7; x <= 2.7; x += .6) put(g, rbox(.05, .05, .46, .01), o.m(0x8a8c8e, .35, .9), x, .215, .8);
+    [[-3, 1.16], [3, 1.16], [-3, -1.16], [3, -1.16]].forEach(([x, z]) => put(g, rbox(.2, .2, .2, .03), d, x, .1, z));
+  }
+  const module = (o, g, x, y, z, w = .66, open = false) => {   // face of a rack module
+    put(g, rbox(w, .19, open ? .84 : .78, .02), o.m(0x1b1c1d, .42, .55), x, y, z);
+    const f = z + (open ? .42 : .39);
+    put(g, rbox(w - .04, .16, .02, .01), o.m(0x2f3133, .35, .7), x, y, f);
+    [-1, 1].forEach(s => { put(g, rbox(.035, .1, .05, .012), o.m(0x9a9d9f, .3, .95), x + s * (w / 2 - .06), y, f + .025); });
+    put(g, rbox(.07, .06, .04, .012), o.m(0xd9641e, .5, .05), x - .12, y + .01, f + .02); put(g, rbox(.07, .06, .04, .012), o.m(0x0c0c0c, .5, .05), x - .02, y + .01, f + .02);
+    put(g, rbox(.09, .012, .01, .003), o.m(0xb8ff3c, .4, 0, LIME), x + .14, y + .02, f + .012);
+  };
+  if (want('racks')) { const o = part('racks'), g = o.g, f = o.m(0x55585a, .32, .9);
+    for (let i = 0; i < 4; i++) { const x = -1.95 + i * .82;
+      [-.37, .37].forEach(s => [-.98, -.14].forEach(z => put(g, rbox(.04, 2.12, .04, .008), f, x + s, 1.27, z)));
+      [.25, 2.32].forEach(y => { [-.98, -.14].forEach(z => put(g, rbox(.78, .04, .04, .008), f, x, y, z)); put(g, rbox(.78, .02, .86, .006), o.m(0x2a2c2d, .5, .7), x, y, -.56); });
+      for (let j = 0; j < 8; j++) module(o, g, x, .4 + j * .245, -.55);
+      for (let j = 0; j < 7; j++) { const w = put(g, cyl(.012, .25, 6), o.m(0xb3261c, .5, .05), x - .12, .52 + j * .245, -.1); w.rotation.x = .1; }
+    }
+    put(g, rbox(3.2, .05, .05, .01), o.m(0xc4793f, .28, 1), -.72, 2.4, -.2);
+  }
+  if (want('module')) { const o = part('module'), g = o.g, tray = o.m(0x1d1f20, .45, .6), cu = o.m(0xd08a4c, .25, 1);
+    put(g, rbox(1.36, .04, .9, .015), tray, 0, 0, 0); [-.46, .46].forEach(z => put(g, rbox(1.4, .34, .03, .01), tray, 0, .15, z)); [-.7, .7].forEach(x => put(g, rbox(.03, .34, .94, .01), tray, x, .15, 0));
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) { const x = -.585 + i * .167, z = j ? .215 : -.215;
+      put(g, rbox(.145, .36, .4, .012), o.m(0xa9adb0, .28, .85), x, .21, z); put(g, rbox(.147, .22, .402, .012), o.m(0x3d5a72, .4, .3), x, .17, z);
+      [-.12, .12].forEach((s, n) => put(g, cyl(.026, .03, 16), n ? cu : o.m(0xd7dadc, .25, 1), x, .4, z + s)); }
+    for (let i = 0; i < 7; i++) [-1, 1].forEach(j => put(g, rbox(.23, .014, .06, .006), cu, -.5 + i * .167, .422, j * .215 + ((i % 2) ? .12 : -.12)));
+    put(g, rbox(.06, .014, .34, .006), cu, .585, .424, 0);
+    put(g, rbox(1.3, .3, .02, .01), o.m(0x2f3133, .35, .7), 0, .16, .485); [-.5, .5].forEach(x => put(g, rbox(.05, .16, .07, .015), o.m(0x9a9d9f, .3, .95), x, .16, .52));
+    put(g, rbox(.13, .1, .07, .015), o.m(0xd9641e, .5, .05), -.2, .17, .52); put(g, rbox(.13, .1, .07, .015), o.m(0x0c0c0c, .5, .05), -.02, .17, .52); put(g, rbox(.2, .018, .01, .004), o.m(0xb8ff3c, .4, 0, LIME), .22, .19, .5);
+    const lid = o.lid = new T.Group(); g.add(lid); put(lid, rbox(1.42, .03, .96, .012), o.m(0x2a2c2d, .3, .75), 0, .46, 0); for (let i = 0; i < 6; i++) put(lid, rbox(.03, .012, .7, .005), o.m(0x45484a, .3, .8), -.5 + i * .2, .48, 0);
+  }
+  if (want('bms')) { const o = part('bms'), g = o.g, chip = o.m(0x0b0b0c, .35, .2), sil = o.m(0xc3c6c8, .25, .95), pcb = o.m(0x15231b, .45, .25);
+    put(g, rbox(1.3, .035, .8, .01), pcb, 0, 0, 0); [[-.6, -.35], [.6, -.35], [-.6, .35], [.6, .35]].forEach(([x, z]) => put(g, cyl(.028, .05, 16), sil, x, 0, z));
+    put(g, rbox(.28, .04, .28, .01), chip, -.08, .035, -.02); put(g, rbox(.16, .02, .16, .006), sil, -.08, .06, -.02);
+    put(g, rbox(.2, .035, .13, .008), chip, .24, .035, .1); put(g, rbox(.13, .035, .2, .008), chip, -.38, .035, .12); put(g, rbox(.18, .05, .14, .01), sil, .25, .04, -.17);
+    for (let i = 0; i < 9; i++) put(g, rbox(.075, .09, .1, .01), i % 3 ? o.m(0xb4b8b2, .55, 0) : o.m(0xb8ff3c, .5, 0), -.5 + i * .095, .06, .34);
+    for (let i = 0; i < 4; i++) put(g, cyl(.035, .11, 16), sil, .42 + (i % 2) * .09, .07, -.1 + (i >> 1) * .1);
+    for (let i = 0; i < 46; i++) { const w = .02 + rnd() * .03; put(g, new T.BoxGeometry(w, .02, .018), rnd() > .5 ? o.m(0xb39a74, .5, .2) : chip, -.56 + rnd() * 1.1, .026, -.34 + rnd() * .56); }
+    for (let i = 0; i < 3; i++) put(g, rbox(.03, .02, .02, .004), o.m(0xb8ff3c, .4, 0, LIME), .5, .03, .16 + i * .06);
+    put(g, cyl(.018, .3, 10), chip, -.54, .16, -.28);
+  }
+  if (want('inv')) { const o = part('inv'), g = o.g, k = o.m(0x232527, .4, .6), al = o.m(0x9b9fa2, .3, .95);
+    put(g, rbox(1, 2.1, .05, .015), k, 0, 1.05, -.42); [-.49, .49].forEach(x => put(g, rbox(.04, 2.1, .84, .012), k, x, 1.05, 0)); [.02, 2.09].forEach(y => put(g, rbox(1.02, .05, .86, .015), k, 0, y, 0));
+    put(g, rbox(.86, .75, .06, .01), al, 0, 1.55, -.1); for (let i = 0; i < 17; i++) put(g, rbox(.016, .72, .3, .004), al, -.4 + i * .05, 1.55, .06);
+    for (let i = 0; i < 3; i++) { put(g, rbox(.22, .16, .12, .015), o.m(0x0d0d0e, .4, .2), -.29 + i * .29, .98, .05); [-.05, .05].forEach(s => put(g, cyl(.02, .02, 12), o.m(0xd08a4c, .25, 1), -.29 + i * .29 + s, .98, .12, Math.PI / 2)); put(g, rbox(.07, .5, .02, .005), o.m(0xd08a4c, .25, 1), -.29 + i * .29, .68, .02); }
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { put(g, cyl(.085, .3, 24), o.m(0x3a4652, .4, .3), -.31 + i * .205, .24, -.14 + j * .25); put(g, cyl(.08, .01, 24), al, -.31 + i * .205, .395, -.14 + j * .25); }
+    const d = o.lid = new T.Group(); g.add(d); put(d, rbox(1, 2.04, .04, .015), o.m(0x2b2d2f, .34, .65), 0, 1.05, .45); put(d, rbox(.4, .25, .02, .012), o.m(0x050607, .15, .1), 0, 1.62, .475);
+    for (let i = 0; i < 4; i++) put(d, rbox(.05, .05 + i * .035, .006, .002), o.m(0xb8ff3c, .4, 0, LIME), -.11 + i * .075, 1.56 + i * .0175, .488);
+    for (let i = 0; i < 12; i++) put(d, rbox(.7, .018, .02, .005), o.m(0x0d0e0e, .6, .3), 0, .3 + i * .05, .475); put(d, rbox(.03, .22, .05, .01), al, .4, 1.1, .49);
+  }
+  if (want('out')) { const o = part('out'), g = o.g, k = o.m(0x2b2d2f, .36, .65);
+    put(g, rbox(.92, 1.9, .42, .02), k, 0, .95, 0); put(g, rbox(.8, .72, .03, .01), o.m(0x0e0f10, .4, .3), 0, 1.42, .21);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { put(g, rbox(.1, .22, .05, .01), o.m(0xd9dcd8, .45, .02), -.3 + i * .12, 1.57 - r * .32, .235); put(g, rbox(.045, .08, .05, .01), r === 0 && i === 0 ? o.m(0xb8ff3c, .4, 0) : o.m(0x151617, .4, .1), -.3 + i * .12, 1.6 - r * .32, .27); }
+    for (let i = 0; i < 6; i++) { const x = -.27 + (i % 3) * .27, y = .78 - (i > 2 ? .34 : 0), c = i === 5 ? o.m(0x2b5fa8, .45, .02) : o.m(0xb3261c, .45, .02); put(g, cyl(.1, .1, 28), o.m(0x17181a, .45, .1), x, y, .25, Math.PI / 2); put(g, cyl(.088, .09, 28), c, x, y - .01, .29, Math.PI / 2 + .25); put(g, rbox(.19, .19, .025, .03), c, x, y + .01, .345, -.25); }
+    put(g, cyl(.05, .05, 24), o.m(0xc1271b, .4, .05), .3, .16, .24, Math.PI / 2); put(g, rbox(.26, .1, .02, .01), o.m(0xb8ff3c, .4, 0, LIME), -.2, .16, .215);
+  }
+  if (want('cool')) { const o = part('cool'), g = o.g, k = o.m(0x26282a, .4, .6), al = o.m(0x8e9295, .3, .95);
+    put(g, rbox(.55, 1.9, 1.9, .03), k, 0, .95, 0); o.fans = [];
+    [1.42, .56].forEach(y => { put(g, cyl(.37, .1, 48), o.m(0x0a0b0b, .6, .2), -.27, y, 0, 0, 0, Math.PI / 2); const f = new T.Group(); f.position.set(-.32, y, 0); g.add(f); o.fans.push(f); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, b = put(f, rbox(.02, .3, .15, .008), o.m(0x3c3f41, .35, .7), 0, Math.cos(a) * .19, Math.sin(a) * .19, a); b.rotation.order = 'XYZ'; b.rotateY(.45); } put(f, cyl(.07, .06, 24), al, 0, 0, 0, 0, 0, Math.PI / 2);
+      [.12, .2, .28, .36].forEach(r => put(g, gc['t' + r] ||= new T.TorusGeometry(r, .007, 6, 48), al, -.37, y, 0, 0, Math.PI / 2)); for (let i = 0; i < 4; i++) put(g, cyl(.006, .74, 6), al, -.37, y, 0, i * Math.PI / 4); });
+    for (let i = 0; i < 26; i++) put(g, rbox(.42, .02, .02, .004), o.m(0x0f1011, .6, .3), 0, .3 + i * .055, .955);
+    [-.3, .3].forEach(z => { put(g, cyl(.045, .5, 16), o.m(0xc4793f, .28, 1), .42, .4, z, 0, 0, Math.PI / 2); put(g, cyl(.065, .08, 16), al, .4, .4, z, 0, 0, Math.PI / 2); });
+    put(g, rbox(.02, .02, .3, .005), o.m(0xb8ff3c, .4, 0, LIME), -.28, 1.83, .7);
+  }
+  if (want('fire')) { const o = part('fire'), g = o.g, red = o.m(0xa3231a, .32, .25), st = o.m(0xb4b7ba, .28, .95);
+    put(g, cyl(.035, 5.1, 16), red, 0, 2.5, 0, 0, 0, Math.PI / 2);
+    for (let i = 0; i < 5; i++) { const x = -2.2 + i * 1.1; put(g, cyl(.05, .09, 16), red, x, 2.5, 0, 0, 0, Math.PI / 2); put(g, cyl(.02, .12, 12), st, x, 2.42, 0); put(g, cyl(.06, .03, 20, .03), st, x, 2.35, 0); }
+    [-1.65, .55].forEach(x => { put(g, cyl(.09, .07, 28, .11), o.m(0xe4e6e2, .5, 0), x, 2.42, .35); put(g, rbox(.03, .03, .35, .006), st, x, 2.48, .18); });
+    put(g, cyl(.035, .9, 16), red, 2.5, 2.08, 0); put(g, cyl(.17, .95, 36), red, 2.5, .95, 0); put(g, new T.SphereGeometry(.17, 32, 16, 0, 7, 0, Math.PI / 2), red, 2.5, 1.425, 0); put(g, cyl(.06, .16, 20), st, 2.5, 1.64, 0); put(g, cyl(.07, .04, 24), o.m(0xe4e6e2, .5, 0), 2.5, 1.64, .1, Math.PI / 2);
+    [.7, 1.2].forEach(y => put(g, cyl(.176, .05, 36), st, 2.5, y, 0)); put(g, cyl(.172, .22, 36), o.m(0xe4e6e2, .5, 0), 2.5, .95, 0);
+  }
+  if (want('shell')) { const o = part('shell'), g = o.g, k = o.m(0x2a2c2e, .42, .55, {side: T.DoubleSide, flatShading: true}), f = o.m(0x1c1e1f, .38, .65), al = o.m(0x9a9d9f, .3, .95);
+    const corr = (len, h) => { const n = Math.round(len / .28), geo = new T.PlaneGeometry(len, h, n * 4, 1), a = geo.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, [0, 0, .035, .035][(i % (n * 4 + 1)) % 4]); geo.computeVertexNormals(); return geo; };
+    const y0 = .3, h = 2.3, yc = y0 + h / 2;
+    put(g, corr(5.8, h), k, 0, yc, 1.17); put(g, corr(5.8, h), k, 0, yc, -1.17, 0, Math.PI); put(g, corr(2.2, h), k, -2.98, yc, 0, 0, -Math.PI / 2);
+    put(g, corr(5.8, 2.26), k, 0, 2.62, 0, -Math.PI / 2);
+    [-1, 1].forEach(s => { put(g, rbox(6.06, .11, .11, .02), f, 0, 2.63, s * 1.17); put(g, rbox(6.06, .1, .1, .02), f, 0, .27, s * 1.17); [2.62, .27].forEach(y => put(g, rbox(.11, .11, 2.36, .02), f, s * 2.98, y, 0)); [-1, 1].forEach(t => { put(g, rbox(.13, 2.36, .13, .02), f, s * 2.97, 1.45, t * 1.16); [.29, 2.63].forEach(y => { put(g, rbox(.18, .15, .18, .03), f, s * 2.97, y, t * 1.15); put(g, cyl(.04, .19, 16), o.m(0x050505, .8, 0), s * 2.97, y, t * 1.15, Math.PI / 2); }); }); });
+    [-.55, .55].forEach(z => { put(g, rbox(.05, 2.24, 1.06, .02), o.m(0x2d2f31, .4, .55), 2.99, 1.45, z); [-.28, .28].forEach(d => { put(g, cyl(.02, 2.3, 12), al, 3.05, 1.45, z + d); [.45, 1.1, 1.8, 2.45].forEach(y => put(g, rbox(.04, .05, .09, .01), al, 3.04, y, z + d)); put(g, rbox(.03, .03, .26, .008), al, 3.08, 1.12, z + d * .55); }); });
+    const lab = new T.Mesh(new T.PlaneGeometry(2.7, .675), o.m(0xffffff, .55, 0, {map: labelTex, transparent: true, emissive: 0xffffff, emissiveMap: labelTex, emissiveIntensity: .25})); lab.position.set(-1.15, 1.62, 1.225); g.add(lab);
+    [-1, 1].forEach(s => put(g, rbox(5.8, .03, .02, .008), o.m(0xb8ff3c, .4, 0, LIME), 0, .4, s * 1.225));
+    [0, 1].forEach(i => put(g, rbox(.62, .9, .02, .01), f, 1.2 + i * .85, 1.75, 1.215)); for (let i = 0; i < 2; i++) for (let j = 0; j < 12; j++) put(g, rbox(.54, .022, .03, .006), o.m(0x3a3d3f, .4, .6), 1.2 + i * .85, 1.37 + j * .068, 1.235, .5);
+  }
+  if (want('solar')) { const o = part('solar'), g = o.g, al = o.m(0xaeb2b5, .3, .95), pv = o.m(0xffffff, .16, .35, {map: pvTex});
+    [-.62, .62].forEach(z => put(g, rbox(5.7, .06, .06, .012), al, 0, 2.78, z));
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const s = new T.Group(); s.position.set(-1.92 + i * 1.92, 2.95, j ? .6 : -.6); s.rotation.x = .1; g.add(s); put(s, rbox(1.84, .05, 1.12, .012), al); const p = put(s, new T.PlaneGeometry(1.77, 1.05), pv, 0, .027, 0, -Math.PI / 2); p.castShadow = false; [-.7, .7].forEach(x => put(s, rbox(.05, .14, .05, .01), al, x, -.09, 0)); }
+  }
+  for (const id in P) { const o = P[id], own = [o.g, ...(o.lid ? [o.lid] : []), ...(o.fans || [])]; own.forEach(c => mergeInto(c, own)); }
+  return {root, P};
+}
+const setUnit = (o, bright, pw) => { for (const k in o.mats) { const m = o.mats[k]; m.color.copy(m.userData.c).multiplyScalar(bright); m.envMapIntensity = bright * pw; m.emissiveIntensity = m.userData.e * bright * (m.emissiveMap ? .1 + pw : pw); } };
+
+/* ---------- scene A: the site at night ---------- */
+const A = new T.Scene(); A.fog = new T.Fog(0x07090b, 60, 190);
+const dyn = {};                      // things that move or light up
+{
+  const M = (c, r = .85, m = .05, x = {}) => new T.MeshStandardMaterial({color: c, roughness: r, metalness: m, ...x});
+  const EM = (e, base = 0x111111) => { const m = M(base, .5, 0, {emissive: e, emissiveIntensity: 0}); return m; };
+  // sky with a faint city glow, and stars
+  const sky = new T.Mesh(new T.SphereGeometry(230, 32, 20), new T.MeshBasicMaterial({side: T.BackSide, fog: false, depthWrite: false, toneMapped: false, map: tex(4, 512, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#010203'); l.addColorStop(.32, '#04070b'); l.addColorStop(.46, '#101820'); l.addColorStop(.5, '#26292b'); l.addColorStop(.52, '#07090b'); l.addColorStop(1, '#07090b'); g.fillStyle = l; g.fillRect(0, 0, w, h); })})); A.add(sky);
+  { const p = []; for (let i = 0; i < 500; i++) { const a = rnd() * 6.283, y = .08 + rnd() * .8, r = Math.sqrt(1 - y * y); p.push(Math.cos(a) * r * 210, y * 210, Math.sin(a) * r * 210); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); A.add(new T.Points(g, new T.PointsMaterial({color: 0x9fb0c0, size: 1.3, sizeAttenuation: false, fog: false, transparent: true, opacity: .55}))); }
+  // skyline far away: it has power, this site does not
+  const win = tex(64, 128, (g, w, h) => { g.fillStyle = '#05080a'; g.fillRect(0, 0, w, h); for (let x = 2; x < w; x += 6) for (let y = 3; y < h; y += 7) if (rnd() > .72) { g.fillStyle = rnd() > .3 ? '#5c4a30' : '#3a4650'; g.fillRect(x, y, 3, 3); } });
+  const cityM = new T.MeshBasicMaterial({map: win, fog: false, toneMapped: false});
+  for (let i = 0; i < 46; i++) { const a = -Math.PI * (.03 + rnd() * .94), d = 125 + rnd() * 45, h = 6 + rnd() * rnd() * 20, w = 6 + rnd() * 9, b = new T.Mesh(new T.BoxGeometry(w, h, w), cityM); b.position.set(Math.cos(a) * d, h / 2 - .5, Math.sin(a) * d); b.rotation.y = -a + Math.PI / 2; A.add(b); }
+  // ground
+  const dirt = tex(1024, 1024, (g, w, h) => { g.fillStyle = '#4a443c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const r = 3 + rnd() * 34; g.fillStyle = `rgba(${rnd() > .5 ? '92,84,72' : '32,29,25'},${.03 + rnd() * .1})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, r, r * (.4 + rnd() * .5), rnd() * 3, 0, 7); g.fill(); } for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '150,140,124' : '14,12,10'},.35)`; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
+    g.lineCap = 'round'; for (let k = 0; k < 5; k++) { const y = 480 + k * 50 + rnd() * 60, c = rnd() * 160 - 80; for (const o of [0, 26]) { g.strokeStyle = 'rgba(22,19,16,.45)'; g.lineWidth = 11; g.setLineDash([7, 5]); g.beginPath(); g.moveTo(0, y + o); g.bezierCurveTo(300, y + c + o, 700, y - c + o, 1024, y + o + 30); g.stroke(); } } });
+  const gr = new T.Mesh(new T.PlaneGeometry(110, 110), M(0xffffff, .95, 0, {map: dirt})); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; A.add(gr);
+  const far = new T.Mesh(new T.CircleGeometry(220, 40), M(0x15140f, 1, 0)); far.rotation.x = -Math.PI / 2; far.position.y = -.05; A.add(far);
+  const conc = M(0x74746f, .9, 0), concD = M(0x4c4c49, .92, 0), steel = M(0x5b6063, .5, .6), dark = M(0x1b1d1e, .7, .3), timber = M(0x8a6a44, .9, 0), yel = M(0xc79a1c, .55, .2);
+  put(A, rbox(9.5, .16, 5, .03), conc, 6, .06, 8.5);
+
+  // hoarding round the plot
+  { const l = [], c = []; for (let x = -31; x <= 39; x += 2.45) l.push([2.4, 2.4, .08, x, 1.2, -27]); for (let z = -26; z <= 14; z += 2.45) { l.push([2.4, 2.4, .08, -32, 1.2, z, Math.PI / 2]); l.push([2.4, 2.4, .08, 40, 1.2, z, Math.PI / 2]); } boxes(A, l, M(0x39434a, .7, .2)); }
+
+  // building under construction
+  const BX = 8, BZ = -13, FW = 17, FD = 10, FH = 3.1, FL = 6; dyn.floors = [];
+  { const b = new T.Group(); b.position.set(BX, 0, BZ); A.add(b); const slabs = [], cols = [], rail = [], prop = [];
+    const wash = tex(256, 64, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#fff'); l.addColorStop(1, '#5a4a38'); g.fillStyle = l; g.fillRect(0, 0, w, h); });
+    for (let f = 0; f <= FL; f++) { slabs.push([FW, .3, FD, 0, f * FH + .15, 0]); const top = f === FL;
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const x = -7.8 + i * 3.9, z = -4.4 + j * 4.4; if (!top) cols.push([.5, FH, .5, x, f * FH + FH / 2, z]); else for (const [u, v] of [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]]) prop.push([x + u, f * FH + .3, z + v, x + u + rnd() * .05, f * FH + 1.5 + rnd() * .5, z + v]); }
+      if (f) { for (const y of [.75, 1.3]) { rail.push([-8.4, f * FH + y, 4.9, 8.4, f * FH + y, 4.9]); rail.push([-8.4, f * FH + y, -4.9, -8.4, f * FH + y, 4.9]); rail.push([8.4, f * FH + y, -4.9, 8.4, f * FH + y, 4.9]); } for (let x = -8.4; x <= 8.5; x += 2.1) rail.push([x, f * FH + .3, 4.9, x, f * FH + 1.35, 4.9]); }
+      if (!top) { const m = M(0x8c877e, .95, 0, {emissive: 0xffbf73, emissiveMap: wash, emissiveIntensity: 0}), lamp = EM(0xffe2b4); dyn.floors.push({m, lamp});
+        const back = new T.Mesh(new T.BoxGeometry(FW - 1.2, FH - .32, .2), m); back.position.set(0, f * FH + FH / 2 + .14, -4.2); back.receiveShadow = true; b.add(back);
+        const core = new T.Mesh(new T.BoxGeometry(4.4, FH - .32, 4), m); core.position.set(2.4, f * FH + FH / 2 + .14, -2); b.add(core);
+        const c = new T.Mesh(new T.PlaneGeometry(FW - .3, FD - .3), new T.MeshStandardMaterial({color: 0x77746d, roughness: 1, emissive: 0xffb765, emissiveIntensity: 0})); c.rotation.x = Math.PI / 2; c.position.y = (f + 1) * FH - .01; b.add(c); dyn.floors[f].c = c.material;
+        const t = []; for (let i = 0; i < 4; i++) t.push([1.7, .07, .12, -5.85 + i * 3.9, (f + 1) * FH - .1, 2.5]); boxes(b, t, lamp, false); } }
+    boxes(b, slabs, conc); boxes(b, cols, concD); bars(b, rail, .03, M(0xb8922a, .6, .2), false); bars(b, prop, .022, M(0x6e4a34, .8, .4), false);
+    // scaffold over the right-hand bays
+    const s = [], pl = []; for (let i = 0; i < 5; i++) for (const z of [5.4, 6.4]) s.push([.6 + i * 2, 0, z, .6 + i * 2, 17.4, z]); for (let y = 2; y <= 17; y += 2) { for (const z of [5.4, 6.4]) { s.push([.6, y, z, 8.6, y, z]); s.push([.6, y + 1, z, 8.6, y + 1, z]); } for (let i = 0; i < 5; i++) s.push([.6 + i * 2, y, 5.4, .6 + i * 2, y, 6.4]); pl.push([8.2, .06, .95, 4.6, y, 5.9]); s.push([.6 + ((y / 2) % 4) * 2, y, 6.4, 2.6 + ((y / 2) % 4) * 2, y + 2, 6.4]); } bars(b, s, .035, steel, false); boxes(b, pl, timber, false);
+    // hoist on the left face
+    const m = []; for (const x of [-10, -9.3]) for (const z of [2.6, 3.3]) m.push([x, 0, z, x, 22, z]); for (let y = 0; y < 22; y += 1) { m.push([-10, y, 3.3, -9.3, y + 1, 3.3]); m.push([-10, y, 2.6, -10, y + 1, 3.3]); m.push([-9.3, y, 3.3, -9.3, y + 1, 2.6]); } bars(b, m, .035, steel, false);
+    const cage = dyn.cage = new T.Group(); cage.position.set(-11, 0, 2.95); b.add(cage); put(cage, rbox(1.6, 2.5, 2.2, .04), M(0x9b3a22, .6, .3), 0, 1.4, 0); dyn.cageM = EM(0xffe6bd, 0x222222); put(cage, rbox(1.2, 1.1, .06, .02), dyn.cageM, 0, 1.75, 1.1); dyn.cageG = glow(cage, 0xffd9a0, 5, 0, 1.8, 1.6);
+  }
+
+  // tower crane
+  { const c = new T.Group(); c.position.set(22.500, 0, -13); A.add(c); const H0 = 26, m = [], q = .85;
+    const lat = (l, a, b, n, q) => { for (let i = 0; i < n; i++) { const y = a + (b - a) * i / n, y2 = a + (b - a) * (i + 1) / n; const P4 = [[-q, -q], [q, -q], [q, q], [-q, q]]; P4.forEach((p, k) => { const r = P4[(k + 1) % 4]; l.push([p[0], y, p[1], p[0], y2, p[1]]); l.push([p[0], y, p[1], r[0], y, r[1]]); l.push(i % 2 ? [p[0], y, p[1], r[0], y2, r[1]] : [r[0], y, r[1], p[0], y2, p[1]]); }); } };
+    lat(m, .8, H0, 21, q); bars(c, m, .07, yel); put(c, rbox(5, .9, 5, .05), conc, 0, .4, 0);
+    const s = dyn.slew = new T.Group(); s.position.y = H0; c.add(s); put(s, cyl(1.1, .8, 24), dark, 0, .4, 0); const j = [], L = 30;
+    for (let i = 0; i < 20; i++) { const x = 1 + i * L / 20, x2 = x + L / 20; j.push([x, 1, -.6, x2, 1, -.6], [x, 1, .6, x2, 1, .6], [x, 2.2, 0, x2, 2.2, 0], [x, 1, -.6, x + .75, 2.2, 0], [x + .75, 2.2, 0, x2, 1, -.6], [x, 1, .6, x + .75, 2.2, 0], [x + .75, 2.2, 0, x2, 1, .6], [x, 1, -.6, x, 1, .6]); }
+    for (let i = 0; i < 6; i++) { const x = -1 - i * 1.7; j.push([x, 1, -.6, x - 1.7, 1, -.6], [x, 1, .6, x - 1.7, 1, .6], [x, 1, -.6, x - 1.7, 1, .6]); }
+    j.push([-.6, .8, 0, 0, 7, 0], [.6, .8, 0, 0, 7, 0], [0, .8, -.6, 0, 7, 0], [0, .8, .6, 0, 7, 0]); bars(s, j, .06, yel, false); bars(s, [[0, 7, 0, 19, 2.2, 0], [0, 7, 0, 9, 2.2, 0], [0, 7, 0, -10.5, 1, 0]], .035, steel, false);
+    boxes(s, [[2.600, 2.2, 1.3, -9.700, .1, 0]], concD, false); put(s, rbox(1.5, 1.9, 1.4, .06), M(0xcfcfc8, .5, .2), 1.4, -.1, 1.35); dyn.cabM = EM(0xffe6bd, 0x20262a); put(s, rbox(.06, 1, 1.1, .02), dyn.cabM, 2.16, .1, 1.35); put(s, rbox(1.2, 1, .06, .02), dyn.cabM, 1.4, .1, 2.06);
+    dyn.jibM = EM(0xfff0d2); boxes(s, Array.from({length: 9}, (_, i) => [.5, .12, .22, 3 + i * 3.2, .88, .6]), dyn.jibM, false); dyn.jibG = Array.from({length: 9}, (_, i) => glow(s, 0xffe2ad, 2.6, 3 + i * 3.2, .8, .7));
+    dyn.bea = [glow(s, 0xff3020, 5, 0, 7.3, 0), glow(s, 0xff3020, 4, 31, 2.4, 0)];
+    const tr = dyn.troll = new T.Group(); tr.position.set(17, .8, 0); s.add(tr); put(tr, rbox(1.4, .3, 1.5, .04), dark); dyn.rope = bars(tr, [[-.3, 0, 0, -.3, -3, 0], [.3, 0, 0, .3, -3, 0]], .025, dark, false); put(tr, rbox(.7, .9, .35, .06), yel, 0, -3.2, 0); bars(tr, [[0, -3.6, 0, -1.6, -5.5, 0], [0, -3.6, 0, 1.6, -5.5, 0]], .02, dark, false); boxes(tr, Array.from({length: 5}, (_, i) => [4.600, .12, .12, 0, -5.6 + (i % 2) * .13, -.3 + i * .15]), steel, false);
+  }
+
+  // site cabins
+  { dyn.winM = EM(0xffd596, 0x1a1f22); const cab = (x, y, z, ry) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; A.add(g); put(g, rbox(7, 2.6, 2.7, .05), M(0xa9aaa4, .6, .15), 0, 1.45, 0); put(g, rbox(7.1, .16, 2.8, .03), dark, 0, 2.8, 0); put(g, rbox(7.1, .16, 2.8, .03), dark, 0, .15, 0); [-2.300, .1].forEach(u => { put(g, rbox(1.7, 1.05, .06, .02), dyn.winM, u, 1.65, 1.36); put(g, rbox(.05, 1.05, .08, .01), dark, u, 1.65, 1.37); }); put(g, rbox(.95, 2, .06, .02), M(0x3b4a52, .6, .2), 2.4, 1.2, 1.37); return g; };
+    const cpv = M(0xffffff, .25, .4, {map: pvTex, envMap: env, envMapIntensity: .35}); [cab(-15, 0, -7, .32), cab(-15, 2.75, -7, .32), cab(-22, 0, -2.600, .75)].forEach((g, q) => { if (q) for (let i = 0; i < 3; i++) { const s = new T.Group(); s.position.set(-2.25 + i * 2.25, 3.06, .05); s.rotation.x = .16; g.add(s); put(s, rbox(2.05, .06, 2.1, .01), steel); put(s, new T.PlaneGeometry(1.95, 2), cpv, 0, .036, 0, -Math.PI / 2); } }); dyn.cabG = [glow(A, 0xffc98a, 9, -15.8, 2, -4.6), glow(A, 0xffc98a, 9, -15.8, 4.7, -4.6), glow(A, 0xffc98a, 8, -21, 2, .2)]; }
+
+  // light towers
+  dyn.tow = [];
+  [[-7, -3.500, 4, 2], [17, -2, 5, 3], [29, -5, 12, -4], [-9, 11, 3, 6]].forEach(([x, z, tx, tz], i) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(tx - x, tz - z); A.add(g); put(g, rbox(1.3, .9, 1.9, .06), i % 2 ? yel : steel, 0, .75, -.2); bars(g, [[-1.5, .12, .9, 1.5, .12, .9], [-1.5, .12, -1.2, 1.5, .12, -1.2], [0, 1, 0, 0, 8.6, 0], [-1.1, 8.6, 0, 1.1, 8.6, 0]], .06, steel); const m = EM(0xfff3dc, 0x2a2a2a), G = []; for (let k = 0; k < 4; k++) { put(g, rbox(.62, .5, .2, .04), dark, -.95 + (k % 2) * 1.9 * 1, 8.95 - (k >> 1) * .62, .1, .35); put(g, rbox(.52, .4, .04, .02), m, -.95 + (k % 2) * 1.9, 8.92 - (k >> 1) * .62, .22, .35); } G.push(glow(g, 0xffdfae, 6.5, 0, 8.6, .6));
+    const L = new T.SpotLight(0xffe7c2, 0, 46, .95, .75, 1.3); L.position.set(x, 8.7, z); L.target.position.set(tx, 0, tz); A.add(L, L.target); dyn.tow.push({m, G, L}); });
+
+  // yard clutter
+  { const p = []; for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - r; i++) p.push([-6 + i * .52 + r * .26, .3 + r * .45, -6.500, -6 + i * .52 + r * .26, .3 + r * .45, -1]); const pipe = new T.InstancedMesh(new T.CylinderGeometry(.25, .25, 5.5, 18, 1, true), M(0x7d7a73, .8, .1, {side: T.DoubleSide}), p.length); p.forEach((l, i) => { dummy.position.set(l[0] + 8, l[1], (l[2] + l[5]) / 2 + 1); dummy.scale.set(1, 1, 1); dummy.rotation.set(Math.PI / 2, 0, 0); dummy.updateMatrix(); pipe.setMatrixAt(i, dummy.matrix); }); dummy.rotation.set(0, 0, 0); pipe.castShadow = pipe.receiveShadow = true; pipe.frustumCulled = false; A.add(pipe);
+    const t = []; for (let y = 0; y < 5; y++) for (let i = 0; i < 6; i++) t.push([3.6, .14, .22, -14.5, .2 + y * .17, 5 + i * .26, .2]); boxes(A, t, timber); boxes(A, [[1.1, 1, 1.1, -1.500, .55, -6.2, .2], [1.1, 1, 1.1, -2.9, .55, -6, 0], [1.1, 1, 1.1, -2.1, 1.55, -6.1, .4]], M(0x9b978c, .95, 0));
+    const cone = new T.ConeGeometry(.2, .62, 18), cm = M(0xd8571c, .6, 0); [[.4, 11.700], [11.6, 11.8], [.2, 5.6], [-3.5, 8]].forEach(([x, z]) => { put(A, cone, cm, x, .33, z); put(A, rbox(.5, .05, .5, .02), dark, x, .03, z); }); }
+
+  // the unit itself
+  const u = dyn.unit = buildUnit(['base', 'shell', 'solar']); u.root.position.set(6, .14, 8.5); u.root.rotation.y = .12; A.add(u.root); u.root.updateMatrixWorld(true); u.pick = {id: 'unit', box: new T.Box3().setFromObject(u.root)};
+  dyn.ug = glow(A, 0xb8ff3c, 13, 6, .8, 10.4); dyn.up = new T.PointLight(0xb8ff3c, 0, 12, 1.6); dyn.up.position.set(5, .7, 11); A.add(dyn.up);
+
+  A.add(dyn.hemi = new T.HemisphereLight(0x8ea6bd, 0x1c1712, .1));
+  const moon = dyn.moon = new T.DirectionalLight(0x9fb6d0, .13); moon.position.set(-26, 44, 22); moon.target.position.set(4, 4, -4); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, {left: -34, right: 34, top: 34, bottom: -30, near: 5, far: 120}); moon.shadow.bias = -.0008; moon.shadow.normalBias = .05; moon.shadow.autoUpdate = false; moon.shadow.needsUpdate = true; A.add(moon, moon.target);
+  dyn.torch = new T.SpotLight(0xffd6a0, 0, 90, .13, .85, .6); A.add(dyn.torch, dyn.torch.target);
+}
+/* loads: cable route, start second, kW, label position */
+const N = Math.PI, LOADS = [
+  {n: 'Site offices', kw: 15, t: .7, d: 1.4, pin: [-8.6, 4.2, -6], ways: [[[3, .4, 8], [-2, .08, 5], [-9, .08, -1], [-14, .3, -5.6]], [[-9, .08, -1], [-14, .08, 0], [-20, .3, -1.4]]]}
+];
+const cabOff = new T.MeshStandardMaterial({color: 0x0c0c0c, roughness: .6}), cabOn = new T.MeshBasicMaterial({color: 0xb8ff3c, toneMapped: false});
+LOADS.forEach(l => { l.tubes = l.ways.map(w => { const c = new T.CatmullRomCurve3(w.map(p => V(...p)), false, 'catmullrom', .4), g = new T.TubeGeometry(c, 90, .07, 6), g2 = new T.TubeGeometry(c, 90, .085, 6); A.add(new T.Mesh(g, cabOff)); const lit = new T.Mesh(g2, cabOn); lit.frustumCulled = false; A.add(lit); return {c, lit, n: g2.index.count, s: glow(A, 0xb8ff3c, 3.4, 0, 0, 0)}; });
+  const d = document.createElement('div'); if (l.xs) d.className = 'xs'; d.innerHTML = `<span>${l.n}<br><b>${l.kw} kW</b></span>`; $('#pins').append(d); l.el = d; l.pos = V(...l.pin); });
+
+/* ---------- scene B: the studio ---------- */
+const S = new T.Scene(), U = buildUnit(), smooth = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); }, turn = new T.Group(); turn.add(U.root); S.add(turn);
+const amb = new T.HemisphereLight(0xffffff, 0x303030, .25), key = new T.DirectionalLight(0xffffff, 1.5), rim = new T.DirectionalLight(0xffffff, .9), torchB = new T.SpotLight(0xffd6a0, 0, 60, .09, .9, .3);
+key.position.set(-7, 14, 9); key.castShadow = true; key.shadow.autoUpdate = false; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, {left: -8, right: 8, top: 9, bottom: -9, near: 1, far: 40}); key.shadow.bias = -.0005; key.shadow.normalBias = .02; rim.position.set(9, 5, -10); S.add(amb, key, rim, torchB, torchB.target);
+const floor = new T.Mesh(new T.PlaneGeometry(10, 5.6), new T.MeshBasicMaterial({map: glowTex, color: 0x000000, transparent: true, depthWrite: false})); floor.rotation.x = -N / 2; S.add(floor);
+// closed position, exploded offset, when it leaves (0..1)
+const FIT = {
+  solar: [[0, 0, 0], [1.6, 5.1, 0], 0], shell: [[0, 0, 0], [1.15, 3.85, 0], .08], fire: [[0, 0, .5], [.75, 1.1, 0], .2],
+  racks: [[0, 0, 0], [.1, -.35, -.35], .38], cool: [[-2.62, .3, 0], [-1.15, -.3, .1], .3], inv: [[1.28, .22, -.5], [1.05, -.6, .25], .34], out: [[2.35, .22, -.6], [1.6, -.75, .6], .3],
+  module: [[-.7, .9, .1], [-1.25, -1.95, 1.7], .42], bms: [[1.1, 1.35, .45], [-.15, -1.95, 2.3], .4], base: [[0, 0, 0], [-1.15, -3.4, 0], .22]
+};
+const order = PARTS.map(p => U.P[p.id]), boxesB = {};
+order.forEach(o => { for (const q in o.mats) o.mats[q].transparent = true; });
+order.forEach(o => { o.base = V(...FIT[o.id][0]); o.off = V(...FIT[o.id][1]); o.t0 = FIT[o.id][2]; });
+function explode(e) { for (const o of order) { const k = smooth((e - o.t0) / .6); o.g.position.copy(o.base).addScaledVector(o.off, k); if (o.lid) { const j = smooth((e - .66) / .34); if (o.id === 'module') o.lid.position.set(.12 * j, .5 * j, -.1 * j); else o.lid.position.set(.12 * j, 0, .55 * j); } } }
+explode(1); turn.updateMatrixWorld(true);
+order.forEach(o => { const b = new T.Box3().setFromObject(o.g); o.box = b.clone().translate(o.g.position.clone().negate()); boxesB[o.id] = {c: b.getCenter(V()), r: b.getSize(V()).length() / 2}; });
+const all = new T.Box3().setFromObject(turn), allC = all.getCenter(V()), allS = all.getSize(V());
+const DIR = {cool: [-1, .35, .75], out: [.25, .2, 1], inv: [.45, .2, 1], module: [.55, .9, 1], bms: [.3, 1.1, .9], base: [.5, .7, 1], fire: [.4, .15, 1], racks: [.4, .25, 1], solar: [.45, .75, 1], shell: [.6, .4, 1]};
+
+/* ---------- state ---------- */
+let sel = null, u = 0, e = 0, yawA = 0, yawB = 0, yawAt = 0, yawBt = 0, mx = 0, my = 0, px = .5, py = .5, lastMove = -1e9, mix = 0, drag = null, hover = null;
+const cp = V(), ct = V(), cs = {x: 0, y: 0}; let first = true;
+const ray = new T.Raycaster(), ndc = new T.Vector2();
+
+function resize() { W = innerWidth; H = canvas.clientHeight || innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, W < 800 ? 1.5 : 1.75) * quality); R.setSize(W, H, false); for (const c of [camA, camB]) { c.aspect = W / H; c.updateProjectionMatrix(); } first = true; }
+addEventListener('resize', resize); resize();
+const secY = () => $('#inside').offsetTop;
+const go = {site: () => 0, closed: () => secY() + H * .1, open: () => secY() + H * 1.85};
+const jump = (k, now) => { if (B.dataset.view && B.dataset.view !== 'home') return SV.toHome(k); scrollTo({top: go[k](), behavior: reduced || now === true ? 'auto' : 'smooth'}); };
+$$('[data-go]').forEach(b => b.onclick = () => jump(b.dataset.go));
+$('.brand').onclick = ev => { ev.preventDefault(); jump('site'); };
+
+function power(v, now) {
+  on = v; if (reduced || now) time = v ? END : 0; else if (v) time = 0;
+  B.classList.toggle('on', on);
+  $$('.sw').forEach(s => s.setAttribute('aria-pressed', on)); $('#sw1 span').textContent = on ? 'On' : 'Off'; $('#sw2 span').textContent = on ? 'Office powered' : 'Switch on';
+  $('#lede').textContent = on ? 'One battery unit now runs the site offices. No generator, no refuelling, no fumes. The crane keeps its own supply.' : 'This site office has no power yet. Look around with your torch, then switch the battery on.';
+}
+$$('.sw').forEach(s => s.onclick = () => power(!on));
+Object.assign(SV, {jump, wake: resize, power: (v, now) => { if (v !== on) power(v, now); }});
+
+$('#parts').innerHTML = PARTS.map(p => `<li><button data-p="${p.id}" aria-pressed="false">${p.name}</button></li>`).join('');
+function select(id) {
+  sel = id; B.classList.toggle('sel', !!id); yawBt = 0;
+  $$('#parts button').forEach(b => { const a = b.dataset.p === id; b.setAttribute('aria-pressed', a); if (a && W <= 860) b.parentNode.parentNode.scrollTo({left: b.offsetLeft - 20, behavior: 'smooth'}); });
+  if (!id) return; const p = PARTS.find(x => x.id === id);
+  $('#pn').textContent = p.name; $('#pd').textContent = p.text; $('#ps').innerHTML = p.spec.map(([a, b]) => `<div><dt>${a}</dt><dd>${b.replace('<', '&lt;')}</dd></div>`).join('');
+  if ((scrollY - secY()) / H < 1.62) scrollTo({top: go.open(), behavior: 'auto'});
+}
+const step = d => select(PARTS[(PARTS.findIndex(p => p.id === sel) + d + PARTS.length) % PARTS.length].id);
+$('#parts').onclick = ev => { const b = ev.target.closest('button'); if (b) select(b.dataset.p === sel ? null : b.dataset.p); };
+$('#next').onclick = () => step(1); $('#back').onclick = () => select(null);
+$('#take').onclick = () => { const o = e > .5; select(null); jump(o ? 'closed' : 'open'); };
+addEventListener('keydown', ev => { if (!sel || B.dataset.view !== 'home') return; if (ev.key === 'Escape') select(null); if (ev.key === 'ArrowRight') step(1); if (ev.key === 'ArrowLeft') step(-1); });
+
+/* pointer: torch, drag to turn, tap a part */
+const free = ev => B.dataset.view === 'home' && !ev.target.closest || !ev.target.closest('button,a,#panel,footer,.sec,#chat,nav');
+const hitB = new T.Box3(), hitP = V();
+function pick(x, y) {                   // test simple boxes, not every triangle
+  if (mix > .5 && sel) return null; const m2 = new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), list = mix > .5 ? order : [dyn.unit.pick]; ray.setFromCamera(m2, mix > .5 ? camB : camA); let best = null, bd = 1e9;
+  for (const o of list) { hitB.copy(o.box); if (o.g) hitB.translate(o.g.position); if (ray.ray.intersectBox(hitB, hitP)) { const d = hitP.distanceTo(ray.ray.origin); if (d < bd) { bd = d; best = o.id; } } }
+  return best;
+}
+addEventListener('pointermove', ev => { mx = ev.clientX; my = ev.clientY; if (ev.pointerType !== 'touch' || drag) { px = mx / W; py = my / H; lastMove = performance.now(); }
+  if (drag) { const d = (ev.clientX - drag.x) / W; drag.m = Math.max(drag.m, Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y)); if (mix > .5) yawBt = drag.b + d * 5; else yawAt = clamp(drag.a - d * 1.6, -.55, .55); }
+  else hover = free(ev) && ev.pointerType !== 'touch' ? 'check' : null; });
+addEventListener('pointerdown', ev => { if (free(ev) && ev.button === 0) drag = {x: ev.clientX, y: ev.clientY, m: 0, a: yawAt, b: yawBt}; });
+addEventListener('pointerup', ev => { if (drag && drag.m < 7) { const id = pick(ev.clientX, ev.clientY); if (mix > .5) { if (e > .6) sel || select(id); } else if (id) jump('open'); } drag = null; });
+addEventListener('pointercancel', () => { drag = null; });
+
+/* ---------- frame ---------- */
+const lvl = (t0, d = .35) => clamp((time - t0) / d), flick = (v, k) => v <= 0 ? 0 : v >= 1 ? 1 : (Math.sin(v * 41 + k * 3) > -.1 ? .35 + v * .65 : .05);
+const v1 = V(), tw = V(), tAt = V(0, 2, 0); let kwShown = -1, tick = 0;
+const seen = {}, css = (k, v) => { v = Math.round(v * 200) / 200; if (seen[k] !== v) { seen[k] = v; $(k).style.opacity = v; } };
+let topS = 0, snapB = true, uiKey = '', drawn = '';
+// critically damped follow: eases in as well as out, so the camera never jerks
+function follow(cur, vel, to, st, dt) { const w = 2 / st, x = w * dt, ex = 1 / (1 + x + .48 * x * x + .235 * x * x * x); for (const a of ['x', 'y', 'z']) { const c = cur[a] - to[a], t = (vel[a] + w * c) * dt; vel[a] = (vel[a] - w * t) * ex; cur[a] = to[a] + (c + t) * ex; } }
+function render(now, dt) {
+  tick++; const sec = now / 1000;
+  time = on ? Math.min(time + dt, END + 1) : Math.max(0, time - dt * 6);
+  const P = ease(time / 1.1), sy = secY(); topS = first ? scrollY : lerp(topS, scrollY, 1 - Math.exp(-dt * 6.5)); if (Math.abs(topS - scrollY) < .3) topS = scrollY; const top = topS; u = top / H; const q = (top - sy) / H;     // q: screens into the product section
+  const approach = ease((top / Math.max(1, sy) - .06) / .78), sh = top / Math.max(1, sy);
+  const was = mix; mix = sh > .82 ? 1 : 0; if (mix && !was) snapB = true; e = clamp((q - .12) / 1.5);
+  if (sel && (scrollY - sy) / H < 1.35) select(null);
+  css('#shade', ease(1 - Math.abs(sh - .82) / .15));
+  css('#studio', mix * (.1 + .9 * P));
+  const ui = q > -.12 && q < 2.65, tk = e > .5, key0 = ui + '|' + tk + '|' + mix;
+  if (key0 !== uiKey) { uiKey = key0; $('#ui').classList.toggle('show', ui); $('#take').textContent = tk ? 'Put it together' : 'Take it apart'; }
+  const ff = first ? 1 : 1 - Math.exp(-dt * 5), idle = now - lastMove > 3500;
+  yawA = lerp(yawA, yawAt, ff); yawB = lerp(yawB, yawBt, ff);
+  const tx = idle && !reduced ? .55 + .3 * Math.sin(sec * .37) : px, ty = idle && !reduced ? .58 + .13 * Math.sin(sec * .61) : py;
+  ndc.set(tx * 2 - 1, 1 - ty * 2);
+
+  if (!mix) {
+    /* camera: wide site view, then down to the battery */
+    const tall = clamp((1.25 - camA.aspect) / .8), a = .16 + yawA + (reduced ? 0 : Math.sin(sec * .09) * .035), D = lerp(43, 66, tall);
+    cp.set(-4 + Math.sin(a) * D, lerp(10, 15, tall), -2 + Math.cos(a) * D); ct.set(lerp(-6, -7, tall), lerp(4.2, 9, tall), -3);
+    v1.set(13.500, 4.2, 19.5); cp.lerp(v1, approach); v1.set(6, 1.3, 8.5); ct.lerp(v1, approach);
+    camA.position.copy(cp); camA.lookAt(ct); camA.updateMatrixWorld();
+    const off = 1 - P;
+    // torch follows the pointer
+    ray.setFromCamera(ndc, camA); const rd = ray.ray.direction, ro = ray.ray.origin; let d = rd.y < -.02 ? -ro.y / rd.y : 60; d = Math.min(d, 62); tw.copy(ro).addScaledVector(rd, d); tAt.lerp(tw, first ? 1 : 1 - Math.exp(-dt * 7));
+    dyn.torch.position.copy(cp); dyn.torch.target.position.copy(tAt); dyn.torch.intensity = off * 7;
+    dyn.hemi.intensity = .1 + .24 * ease(time / 5); dyn.moon.intensity = .16 + .16 * ease(time / 5);
+    for (const k in dyn.unit.P) setUnit(dyn.unit.P[k], 1, .07 + .5 * P);
+    dyn.up.intensity = P * 2.6; dyn.ug.material.opacity = P * .3;
+    // current runs down each cable, and each load wakes when it arrives
+    let kw = 0;
+    LOADS.forEach((l, i) => { const g = clamp((time - l.t) / l.d), lit = ease((time - l.t - l.d) / .5); l.v = lit; kw += l.kw * lit;
+      l.tubes.forEach((w, j) => { const gg = l.n === 'Site offices' && j ? clamp(g * 2 - 1) : l.n === 'Floor lighting' ? clamp(g * 2 - j) : g; w.lit.geometry.setDrawRange(0, Math.floor(w.n * gg / 36) * 36); w.lit.visible = gg > 0; const f = gg < 1 ? gg : (sec * .22 + i * .37 + j * .5) % 1; w.s.position.copy(w.c.getPointAt(f)); w.s.material.opacity = gg > 0 && time > 0 ? (gg < 1 ? 1 : .55) : 0; }); });
+    const t0 = LOADS[0].t + LOADS[0].d;
+    dyn.tow.forEach((w, i) => { const f = i === 0 ? flick(lvl(t0 + .3, .5), i) * .55 : 0; w.m.emissiveIntensity = f * 3; w.G[0].material.opacity = f * .85; w.L.intensity = f * 1.9; });
+    const cO = flick(lvl(t0, .5), 1); dyn.winM.emissiveIntensity = cO * 1.15; dyn.cabG.forEach(g => g.material.opacity = cO * .28);
+    dyn.floors.forEach((f, i) => { const k = 0; f.m.emissiveIntensity = k * .62; f.c.emissiveIntensity = k * .5; f.lamp.emissiveIntensity = k * 3; });
+    const h = 0; dyn.cageM.emissiveIntensity = h * 2; dyn.cageG.material.opacity = h * .5; const run = Math.max(0, sec); dyn.cage.position.y = lerp(dyn.cage.position.y, on && h ? (reduced ? 9 : 8 - 7.5 * Math.cos(run * .3)) : 0, 1 - Math.exp(-dt * .8));
+    const c = 0; dyn.cabM.emissiveIntensity = c * 1.6; dyn.jibM.emissiveIntensity = c * 3; dyn.jibG.forEach((g, i) => g.material.opacity = 0); dyn.bea.forEach(g => g.material.opacity = c * (.35 + .65 * (Math.sin(sec * 3) > 0)));
+    dyn.slew.rotation.y = lerp(dyn.slew.rotation.y, N * .93 + (on && c && !reduced ? .3 * Math.sin(sec * .12) : 0), first ? 1 : 1 - Math.exp(-dt * .5)); dyn.troll.position.x = 17 + (reduced ? 0 : c * 3 * Math.sin(sec * .15));
+    LOADS.forEach(l => { v1.copy(l.pos).project(camA); const s = l.v > .85 && approach < .12 && v1.z < 1; l.el.style.opacity = s ? 1 : 0; if (s) l.el.style.transform = `translate(${((v1.x + 1) / 2 * W).toFixed(1)}px,${((1 - v1.y) / 2 * H).toFixed(1)}px)`; });
+    const r = Math.round(kw * 10) / 10; if (r !== kwShown) { kwShown = r; $('#kw').textContent = Math.round(r) + ' kW'; const l = LOADS.filter(x => x.v > .02).pop(); $('#kwt').textContent = !r ? 'site office load' : 'site office load'; }
+    R.render(A, camA);
+  } else {
+    LOADS.forEach(l => l.el.style.opacity = 0);
+    const ex = reduced ? (e > .4 ? 1 : 0) : e, snap = first || snapB; snapB = false; explode(ex);
+    const wide = W > 860, f = Math.tan(camB.fov * N / 360), asp = camB.aspect, k = smooth(e / .92);
+    // overview framing: closed unit fills the frame, then pulls back to hold the full stack
+    const dir = v1.set(.62, .42, 1).normalize(), box = lerp(4.0, allS.y * 1.08, k) / 2, wid = lerp(7.400, 8.6, k) / 2;
+    const dist = Math.max(box / f / (wide ? .97 - .13 * k : .7), wid / (f * asp) / (wide ? .8 : .96)) + 1;
+    tw.set(0, 1.4, 0).lerp(allC, k); let gx = wide ? .07 - .055 * k : -.055 * k, gy = wide ? -.05 * k : .012;
+    let pos = tw.clone().addScaledVector(dir, dist), at = tw.clone();
+    if (sel) { const b = boxesB[sel], dd = V(...DIR[sel]).normalize(), rr = b.r * (sel === 'module' || sel === 'bms' ? 1.25 : 1.05), ds = Math.max(rr / f / (wide ? .82 : .5), rr / (f * asp) / (wide ? .55 : .95)); at = b.c.clone(); pos = at.clone().addScaledVector(dd, ds); gx = wide ? -.03 : 0; gy = wide ? 0 : .17; }
+    // drag turns the camera round what you are looking at
+    const y = yawB + (reduced || drag ? 0 : Math.sin(sec * .25) * .05) ; pos.sub(at).applyAxisAngle(UP, -y).add(at);
+    v1.set(gx, gy, 0);
+    if (snap) { cB.p.copy(pos); cB.a.copy(at); cB.o.copy(v1); for (const q of [cB.vp, cB.va, cB.vo]) q.set(0, 0, 0); }
+    else { camT = lerp(camT, sel || back > 0 ? .42 : .16, 1 - Math.exp(-dt * 6)); back = sel ? 1.2 : Math.max(0, back - dt); follow(cB.p, cB.vp, pos, camT, dt); follow(cB.a, cB.va, at, camT, dt); follow(cB.o, cB.vo, v1, camT, dt); }
+    cs.x = cB.o.x; cs.y = cB.o.y;
+    camB.position.copy(cB.p); camB.lookAt(cB.a); camB.setViewOffset(W, H, -cs.x * W, cs.y * H, W, H); camB.updateMatrixWorld();
+    // light
+    const lift = .16 + .84 * P;
+    for (const o of order) { o.k = lerp(o.k, hov === o.id && !sel ? 1.55 : 1, first ? 1 : 1 - Math.exp(-dt * 8));
+      const t = sel && o.id !== sel ? 0 : 1; o.f = snap ? t : clamp((o.f ?? 1) + Math.sign(t - (o.f ?? 1)) * dt * 2.8); o.g.visible = o.f > 0;   // focus: the other parts fade away
+      for (const q in o.mats) { o.mats[q].opacity = o.f; } setUnit(o, o.k, .05 + .95 * P); }
+    amb.intensity = .04 + .26 * P; key.intensity = .05 + 2.6 * P; rim.intensity = .35 + 2.4 * P;
+    ray.setFromCamera(ndc, camB); torchB.position.copy(camB.position); torchB.target.position.copy(ray.ray.origin).addScaledVector(ray.ray.direction, 14); torchB.intensity = (1 - P) * 4.5;
+    U.P.cool.fans.forEach((g, i) => { if (!reduced) g.rotation.x += dt * P * (i ? -7 : 7); });
+    floor.position.set(0, -.02, 0); floor.material.opacity = (1 - ease(e * 3)) * .75;
+    key.target.position.copy(allC); key.target.updateMatrixWorld();
+    const dk = ex.toFixed(4) + order.map(o => o.g.visible ? 1 : 0).join(''); if (dk !== drawn) { drawn = dk; key.shadow.needsUpdate = true; }   // shadows only redraw while parts move
+    R.render(S, camB);
+  }
+  // hover label
+  if (hover === 'check' && tick % 4 === 0) { const id = pick(mx, my), t = $('#tip'); hov = mix ? id : null; canvas.classList.toggle('hit', !!id); const n = id === 'unit' ? 'SiteVolt unit: look inside' : id && e > .6 && id !== sel ? PARTS.find(p => p.id === id).name : ''; t.style.opacity = n ? 1 : 0; if (n) t.textContent = n; t.style.transform = `translate(${Math.min(mx + 16, W - 200)}px,${my + 18}px)`; }
+  else if (!hover) { hov = null; $('#tip').style.opacity = 0; }
+  first = false;
+}
+let hov = null; let camT = .16, back = 0; const cB = {p: V(8, 6, 16), a: V(0, 1.4, 0), o: V(), vp: V(), va: V(), vo: V()};
+let last = 0; let slow = 0, frames = 0;
+function pace(ms) {                     // if frames run long, draw slightly fewer pixels and stay fluid
+  if (ms > 200 || document.hidden) return; frames++; slow += ms > 21 ? 1 : 0;
+  if (frames >= 45) { if (slow > 22 && quality > .6) { quality = Math.max(.6, quality - .15); R.setPixelRatio(Math.min(devicePixelRatio, W < 800 ? 1.5 : 1.75) * quality); R.setSize(W, H, false); } frames = slow = 0; }
+}
+R.compile(S, camB); R.render(S, camB);   // prepare the product scene now, so the first scroll into it does not hitch
+const loop = now => { requestAnimationFrame(loop); const ms = now - last, dt = Math.min(.1, ms / 1000 || .016); last = now; if (B.dataset.view !== 'home') return; pace(ms); if (scrollY > secY() + H * 3.7) return; render(now, dt); };
+
+// keep the viewer's place across page updates
+const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({on}));
+const boot = d => { if (d && d.on) { power(true); time = END; } requestAnimationFrame(loop); };
+hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
+}
+
+let ok = !!T; try { if (ok) start(); } catch (err) { ok = false; console.error(err); }
+if (!ok) { const p = document.createElement('p'); p.id = 'fail'; p.textContent = 'The 3D view could not start in this browser. Try a recent version of Chrome, Edge or Safari.'; $('#site').append(p); B.classList.add('no3d');
+  // the switch and links still work without the 3D view
+  let lit = false; const set = v => { lit = v; B.classList.toggle('on', v); $$('.sw').forEach(s => s.setAttribute('aria-pressed', v)); $('#sw1 span').textContent = v ? 'On' : 'Off'; $('#sw2 span').textContent = v ? 'Site powered' : 'Switch on'; };
+  const top = () => { if (B.dataset.view !== 'home') SV.toHome('site'); else scrollTo(0, 0); };
+  Object.assign(SV, {power: set, jump: top, wake() {}}); $$('.sw').forEach(s => s.onclick = () => set(!lit)); $$('[data-go]').forEach(b => b.onclick = top); }
+}
+</script>
+<script>
+/* ===== Compare, power need, plan, dashboard, login, video, ESG report ===== */
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], B = document.body;
+const nf = (n, d = 0) => Number(n).toLocaleString('en-MY', {minimumFractionDigits: d, maximumFractionDigits: d}), RM = n => 'RM\u00a0' + nf(n);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const acct = {user: null}; try { const u = (JSON.parse(localStorage.getItem('sv-state') || '{}') || {}).user; if (u && u.co) acct.user = u; } catch (e) {}
+const saveAcct = () => { try { localStorage.setItem('sv-state', JSON.stringify(acct)); } catch (e) {} };
+$$('.pm').forEach(x => { x.textContent = PRICE.months; }); $('#prK').textContent = 'RM ' + PRICE.excess.toFixed(2);
+/* name, kW each, share of the time it really draws that (our assumptions) */
+const EQ = [['Air conditioner', 1.5, .6], ['Computer', .15, .6], ['Printer or copier', .75, .15], ['Lights, per cabin', .2, 1], ['Fridge and water dispenser', .5, .25], ['Wi-Fi and CCTV set', .25, .5], ['Outdoor security light', .1, 1]];
+const SITES = {'Small office': {cab: 1, eq: [[2, 10], [5, 10], [1, 10], [1, 10], [1, 24], [1, 24], [2, 12]]}, 'Medium office': {cab: 3, eq: [[6, 10], [15, 10], [2, 10], [3, 10], [2, 24], [1, 24], [4, 12]]}, 'Large office': {cab: 6, eq: [[12, 10], [30, 10], [3, 10], [6, 10], [3, 24], [2, 24], [6, 12]]}};
+const copy = n => SITES[n].eq.map(([q, h]) => ({q, h}));
+let st = {site: 'Medium office', cab: 3, eq: copy('Medium office'), days: 26, die: K.die, cap: 7000, chg: 'grid'};
+try { const o = JSON.parse(localStorage.getItem('sv-office-1') || 'null'); if (o && Array.isArray(o.eq) && o.eq.length === EQ.length) st = {...st, ...o}; } catch (e) {}
+const save = () => { try { localStorage.setItem('sv-office-1', JSON.stringify(st)); } catch (e) {} };
+
+/* made-up site offices used to show how the second estimate works: cabins, computers, air conditioners, kWh a day */
+const PAST = [[1, 4, 2, 31], [1, 6, 2, 38], [2, 8, 3, 52], [2, 10, 4, 66], [2, 12, 4, 63], [3, 12, 5, 77], [3, 14, 6, 96], [3, 18, 6, 91], [4, 18, 8, 118], [4, 22, 7, 109], [5, 25, 10, 146], [6, 28, 12, 168], [6, 32, 11, 181], [8, 40, 16, 228]];
+/* nearest neighbours: find the 3 most similar offices and average them, closest counts most */
+function guess(x, rows) {
+  const m = [0, 1, 2].map(i => rows.reduce((t, r) => t + r[i], 0) / rows.length), sd = m.map((a, i) => Math.sqrt(rows.reduce((t, r) => t + (r[i] - a) ** 2, 0) / rows.length) || 1);
+  const near = rows.map(r => ({r, d: Math.hypot(...[0, 1, 2].map(i => (r[i] - x[i]) / sd[i]))})).sort((a, b) => a.d - b.d).slice(0, 3), w = near.map(n => 1 / (n.d + .25)), W = w.reduce((a, b) => a + b, 0);
+  return {v: near.reduce((t, n, i) => t + n.r[3] * w[i], 0) / W, near, far: near[0].d};
+}
+const LOO = PAST.reduce((t, r, i) => t + Math.abs(guess(r, PAST.filter((_, j) => j !== i)).v - r[3]) / r[3], 0) / PAST.length;
+
+function sums() {
+  const items = st.eq.map((r, i) => ({n: EQ[i][0], q: r.q, kw: EQ[i][1] * r.q, day: EQ[i][1] * r.q * r.h * EQ[i][2]}));
+  const day = items.reduce((t, x) => t + x.day, 0), conn = items.reduce((t, x) => t + x.kw, 0), mon = day * st.days, M = PRICE.months;
+  // baseline: connected load / 0.8 power factor + 25%, next size on the rental list
+  const kva = conn / .8 * 1.25, gen = K.gen.find(g => g[0] >= kva) || K.gen[K.gen.length - 1], L = mon * K.lpk, d = L * st.die + gen[1] + K.serv;
+  // proposed: daily energy, less roof solar, then the smallest battery that lasts 7 working days to 30%
+  const roof = (st.cab + 1) * K.roof * K.kwpM2 * K.yield, sun = Math.min(day, roof), net = day - sun, last = b => net > .01 ? b.kwh * (1 - K.low) / net : 999;
+  const size = PRICE.sizes.find(b => last(b) >= K.gap) || PRICE.sizes[PRICE.sizes.length - 1], gap = last(size), swaps = st.days / gap;
+  const use3 = mon * M, over = Math.max(0, use3 - size.inc), s3 = size.sub + over * PRICE.excess, d3 = d * M;
+  const dc = L * K.co2L / 1000, sc = ((st.chg === 'grid' ? net * st.days * K.grid : 0) + swaps * K.trip) / 1000;
+  const ai = guess([st.cab, st.eq[1].q, st.eq[0].q], PAST);
+  return {items, day, conn, mon, kva, gen, L, d, d3, sun, net, share: day ? sun / day : 0, size, gap, swaps, use3, over, s3, dc, sc, ai, off: day ? (ai.v - day) / day : 0};
+}
+
+/* ---- power need form ---- */
+$('#pres').innerHTML = Object.keys(SITES).map(n => `<button data-s="${n}">${n}</button>`).join('');
+$('#eqs').innerHTML = EQ.map(([n, kw], i) => `<div class="eq" data-i="${i}"><div><b>${n}</b><span class="fine">${kw} kW each</span></div><div class="stp"><button data-d="-1" aria-label="Fewer: ${n}">−</button><output class="num"></output><button data-d="1" aria-label="More: ${n}">+</button></div><div class="hr"><input type="range" id="h${i}" min="1" max="24" aria-label="${n}, hours a day"><output class="num"></output></div></div>`).join('');
+const edit = () => { st.site = ''; reset(); draw(); };
+$('#pres').onclick = e => { const n = e.target.dataset.s; if (n) { st.site = n; st.cab = SITES[n].cab; st.eq = copy(n); reset(); draw(); } };
+$('#eqs').onclick = e => { const d = +e.target.dataset.d; if (!d) return; const r = st.eq[e.target.closest('.eq').dataset.i]; r.q = clamp(r.q + d, 0, 80); edit(); };
+$('#eqs').oninput = e => { st.eq[e.target.closest('.eq').dataset.i].h = +e.target.value; edit(); };
+$('#fCab').oninput = e => { const v = Math.round(+e.target.value); if (v >= 1 && v <= 20) { st.cab = v; edit(); } };
+$('#fDays').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 31) { st.days = v; reset(); draw(); } };
+$('#fDie').oninput = e => { const v = +e.target.value; if (v > 0 && v <= 20) { st.die = v; reset(); draw(); } };
+$('#fChg').onchange = e => { st.chg = e.target.value; draw(); };
+$('#cap').oninput = e => { st.cap = +e.target.value; draw(); };
+
+const DRUM = '<svg viewBox="0 0 40 58" aria-hidden="true"><path d="M2 7v44c0 3 8 6 18 6s18-3 18-6V7z" fill="#a9652b"/><path d="M2 7v44c0 2 3 4 8 5V8z" fill="#c98a4b"/><path d="M30 10v45c5-1 8-3 8-4V7z" fill="#7a441b"/><ellipse cx="20" cy="7" rx="18" ry="6" fill="#d99c5e"/><ellipse cx="20" cy="7" rx="14.500" ry="4.200" fill="#b06f33"/><circle cx="27" cy="7.500" r="2" fill="#4a2a10"/><path d="M2 22c0 3 8 6 18 6s18-3 18-6M2 37c0 3 8 6 18 6s18-3 18-6" fill="none" stroke="#5f3413" stroke-width="1.800"/></svg>';
+const kv = a => a.map(([x, y]) => `<div><dt>${x}</dt><dd class="num">${y}</dd></div>`).join(''), dn = n => n >= 90 ? 'over 90' : nf(n, n < 2 ? 1 : 0);
+let S;
+function draw() {
+  S = sums(); save(); const M = PRICE.months, z = S.size, win = S.s3 < S.d3;
+  $$('#pres button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.site));
+  $$('.eq').forEach((r, i) => { const q = st.eq[i]; r.classList.toggle('zero', !q.q); r.querySelector('.stp output').textContent = q.q; const h = r.querySelector('input'); h.value = q.h; h.disabled = !q.q; r.querySelector('.hr output').textContent = q.h + ' h'; });
+  for (const [id, v] of [['#fDays', st.days], ['#fDie', st.die], ['#fCab', st.cab], ['#fChg', st.chg]]) if (document.activeElement !== $(id)) $(id).value = v;
+  // need
+  $('#nD').textContent = nf(S.day); $('#nP').textContent = nf(S.conn, 1) + ' kW'; $('#nM').textContent = nf(S.mon) + ' kWh'; $('#nU').textContent = `${z.n}, ${nf(z.kwh)} kWh`; $('#nS').textContent = `every ${dn(S.gap)} working days`;
+  $('#nB').style.width = S.share * 100 + '%'; $('#nBt').textContent = S.share > .3 ? nf(S.share * 100) + '% roof solar' : '';
+  $('#nC').textContent = `Roof solar gives about ${nf(S.sun)} kWh on an average day. The battery supplies the other ${nf(S.net)} kWh.`;
+  // two methods
+  $('#mA').textContent = `${S.gen[0]} kVA generator`;
+  $('#mAl').innerHTML = kv([['Connected load', nf(S.conn, 1) + ' kW'], ['÷ 0.8 power factor', nf(S.conn / .8, 1) + ' kVA'], ['+ 25% reserve', nf(S.kva, 1) + ' kVA'], ['Next size for rent', S.gen[0] + ' kVA'], [`Average load over 24 h`, nf(S.day / 24 / (S.gen[0] * .8) * 100) + '% of what it can give'], [`Cost for ${M} months`, RM(S.d3)]]);
+  $('#mB').textContent = `${nf(z.kwh)} kWh battery (${z.n})`;
+  $('#mBl').innerHTML = kv([['Energy a day', nf(S.day, 1) + ' kWh'], ['Less roof solar', '− ' + nf(S.sun, 1) + ' kWh'], ['From the battery', nf(S.net, 1) + ' kWh a day'], [`Usable down to ${K.low * 100}%`, nf(z.kwh * (1 - K.low)) + ' kWh'], ['Swap', `every ${S.gap >= 90 ? 'over 90' : nf(S.gap, 1)} working days`], [`Cost for ${M} months`, RM(S.s3)]]);
+  // comparison
+  const diff = Math.round(S.d3) - Math.round(S.s3);
+  $('#cT').textContent = !S.day ? 'Add equipment to compare.' : win ? `SiteVolt saves ${RM(diff)} in ${M} months.` : `Diesel is ${RM(-diff)} cheaper here.`;
+  $('#cS').textContent = `For a site office using ${nf(S.use3)} kWh in ${M} months. ` + (win ? `That is ${nf(diff / S.d3 * 100)}% below the usual diesel generator.` : 'At this size SiteVolt does not save money, so the usual supply should stay.');
+  const L3 = S.L * M, n = Math.ceil(L3 / 200); $('#drums').innerHTML = DRUM.repeat(Math.min(n, 40)); $('#cL').textContent = `${nf(L3)} litres, ${nf(n)} drum${n === 1 ? '' : 's'}`;
+  const met = (t, rows, f) => { const m = Math.max(.001, ...rows.map(r => r[1])); return `<div class="met"><span>${t}</span>` + rows.map(([l, v, c]) => `<div class="bar"><span>${l}</span><div><i class="${c}" style="width:${v / m * 100}%"></i></div><b class="num">${f(v)}</b></div>`).join('') + '</div>'; };
+  $('#mets').innerHTML = met(`Cost for ${M} months`, [['Diesel', S.d3, 'd'], ['SiteVolt', S.s3, 's']], RM) + met('CO₂ a month', [['Diesel', S.dc, 'd'], ['SiteVolt', S.sc, 's']], v => nf(v, 2) + ' t') + met('Noise at 7 m, up to', [['Diesel', K.noiseD, 'd'], ['SiteVolt', K.noiseS, 's']], v => v + ' dB(A)');
+  // second estimate and checks
+  const a = Math.abs(S.off), odd = S.ai.far > 1.2; $('#aiN').textContent = nf(S.ai.v);
+  $('#aiT').textContent = `The equipment list says ${nf(S.day)} kWh. The two estimates differ by ${a < .01 ? 'less than 1' : nf(a * 100)}%.` + (odd ? ' No sample office is close to this one, so do not rely on this estimate.' : '');
+  $('#aiS').innerHTML = '<tr><th>Most similar</th><th>Cabins</th><th>Computers</th><th>Air cond.</th><th>kWh a day</th></tr>' + S.ai.near.map(({r}) => `<tr><td>Office ${PAST.indexOf(r) + 1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('');
+  $('#aiF').textContent = `Uses a simple machine learning method (3 nearest neighbours) on ${PAST.length} made-up offices, to show how it would work. Average error when each office is hidden and guessed: ${nf(LOO * 100)}%. The sample offices use assumptions close to the calculator's, so agreement here is not proof. A pilot must replace them with metered data.`;
+  const ck = [[a <= .15 && !odd, 'Both estimates agree within 15%', `The estimates differ by ${nf(a * 100)}%. Check the equipment list again`], [S.conn <= K.outKw, `The unit can carry ${nf(S.conn, 1)} kW with everything on`, `${nf(S.conn, 1)} kW is above the unit's ${K.outKw} kW`], [S.gap >= K.gap, `At least ${K.gap} working days between swaps`, `A swap every ${dn(S.gap)} days is too often. Ask for a survey`], [win, 'Cheaper than the diesel generator', 'Not cheaper than the diesel generator']];
+  $('#chkL').innerHTML = ck.map(([ok, y, x]) => `<li class="${ok ? '' : 'look'}"><b>${ok ? 'Pass' : 'Look again'}</b><span>${ok ? y : x}</span></li>`).join('');
+  S.rec = win && S.gap >= K.gap ? `SiteVolt ${z.n}, ${nf(z.kwh)} kWh` : 'Keep the diesel generator';
+  $('#recT').textContent = 'Suggested: ' + S.rec; $('#recS').textContent = win ? `${RM(S.s3)} for ${M} months against ${RM(S.d3)} for diesel, with a swap about every ${dn(S.gap)} working days.` : `${RM(S.d3)} for ${M} months against ${RM(S.s3)} for SiteVolt.`;
+  // plan
+  $('#prS').textContent = RM(z.sub); $('#prSt').innerHTML = `for ${M} months, size ${z.n}<br>with ${nf(z.inc)} kWh included`;
+  $('#szL').innerHTML = PRICE.sizes.map(b => `<div class="${b === z ? 'on' : ''}"><b>${b.n}, ${nf(b.kwh)} kWh</b><span class="num">${RM(b.sub)}</span><span class="num">${nf(b.inc)} kWh included</span></div>`).join('');
+  $('#bS').textContent = `Size ${z.n}, about ${nf(S.use3)} kWh used`;
+  const mx = Math.max(z.sub, 1); $('#bL').innerHTML = [['Subscription', z.sub, RM(z.sub)], [`${nf(S.swaps * M)} swaps`, 0, 'Included'], ['Excess usage', S.over * PRICE.excess, RM(S.over * PRICE.excess)]].map(([l, v, x], i) => `<div class="bl${i ? ' u' : ''}"><span>${l}</span><i style="width:${v / mx * 100}%"></i><b class="num">${x}</b></div>`).join('');
+  $('#bT').textContent = RM(S.s3); $('#bD').textContent = `Diesel for the same ${M} months: about ${RM(S.d3)}.`;
+  // survey, questions, sources
+  $('#svS').innerHTML = kv([['Energy a day', nf(S.day) + ' kWh'], ['Office cabins', st.cab], ['Battery unit', `${z.n}, ${nf(z.kwh)} kWh`], ['Swap', `every ${dn(S.gap)} working days`], [`Estimate, first ${M} months`, RM(S.s3)]]);
+  $('#q2').textContent = S.day ? `Panels make less, so the battery drains faster and the swap comes earlier. With no sun at all, this office would need a swap about every ${dn(z.kwh * (1 - K.low) / S.day)} working days instead of ${dn(S.gap)}. Extra swaps are included, so the contractor does not pay for bad weather.` : 'Add equipment in the calculator to see the answer.';
+  $('#q3').textContent = S.day ? `The alert goes out at ${K.low * 100}%. The charge left then, ${nf(z.kwh * K.low)} kWh, would still run this office for about ${nf(z.kwh * K.low / S.day, 1)} days without any sun, which gives time for the swap lorry.` : 'Add equipment in the calculator to see the answer.';
+  const ant = '<a href="https://antbuildz.com/equipments/malaysia/generator" target="_blank" rel="noopener">Antbuildz listings</a>';
+  const src = [
+    ['Diesel used', K.lpk.toFixed(2) + ' L per kWh', `Worked out from <a href="https://www.johnfhunt.co.uk/wp-content/uploads/2018/12/AVERAGE-FUEL-CONSUMPTION.pdf" target="_blank" rel="noopener">John F Hunt's generator table</a> for sets at half load or more, rounded up. Office generators often run lower, which burns more per kWh.`],
+    ['Diesel price', 'RM ' + K.die.toFixed(2) + ' per litre', `<a href="https://paultan.org/2026/12/23/malaysian-fuel-prices-december-24-30-2026-no-change-diesel-at-rm4-22-ron95-at-rm3-37-ron97-at-rm3-70/" target="_blank" rel="noopener">Unsubsidised price, 24 to 30 December 2026</a>. It changes weekly, so it can be edited in the calculator.`],
+    ['Generator rental', RM(S.gen[1]) + ` a month for ${S.gen[0]} kVA`, `${ant}, before tax and delivery. The page picks the price for the size needed.`],
+    ['CO₂ from diesel', K.co2L + ' kg per litre', `UK 2025 conversion factor for mineral diesel, <a href="https://www.climatiq.io/data/emission-factor/3009b630-e04b-4251-a6d3-52480f3a7fd4" target="_blank" rel="noopener">as listed by Climatiq</a>.`],
+    ['CO₂ from the grid', K.grid.toFixed(2) + ' kg per kWh', `<a href="https://myenergystats.st.gov.my/documents/d/guest/grid-emission-factor-gef-in-malaysia-2022-2024-provisional-" target="_blank" rel="noopener">Energy Commission</a>, Peninsular Malaysia, 2024 (provisional).`],
+    ['Solar output', K.yield + ' kWh a day per kWp', `<a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a> sunlight data for Kuala Lumpur. Assumes panels deliver 75% of that.`],
+    ['Noise', `${K.noiseD} and ${K.noiseS} dB(A) at 7 m`, `A <a href="https://www.dieselgeneratortech.com/silent-genset/160kw-200kva-silent-diesel-generator.html" target="_blank" rel="noopener">silent diesel set</a> is quoted at 70 to 75, and an <a href="https://atlascopco.com/en-au/construction-equipment/products/energy-storage-systems/medium" target="_blank" rel="noopener">Atlas Copco battery container</a> below 60. Both are larger than an office needs.`],
+    ['Equipment ratings and use', 'See the calculator', 'Nameplate and metered data should replace these.', 1],
+    ['Roof solar', `${K.roof} m² a roof`, `For a 20 ft cabin, at ${K.kwpM2} kWp per m². The battery unit's own roof is counted too.`, 1],
+    ['Swap rule', `${K.low * 100}% charge, ${K.gap} days`, `Each swap trip is taken as ${K.trip} kg of CO₂, about 50 km by lorry.`, 1],
+    ['Generator servicing', RM(K.serv) + ' a month', 'Ask for a quote before relying on it.', 1],
+    ['SiteVolt prices and sizes', `S, M and L`, 'Proposed for this student prototype. Not agreed with Gentari.', 1]
+  ], li = own => src.filter(x => !x[3] === !own).map(([a, b, c]) => `<li${own ? ' class="as"' : ''}><div><b>${a}</b><b class="v">${b}</b></div><p>${c}</p></li>`).join('');
+  $('#srcL').innerHTML = li(0); $('#srcA').innerHTML = li(1);
+  dash();
+}
+
+/* ---- the person decides ---- */
+const tks = $$('#tks input'), dOut = $('#decOut');
+function reset() { tks.forEach(x => { x.checked = false; }); dOut.hidden = true; }
+const rec = (t, p) => { dOut.innerHTML = `<h3>${t}</h3><p>${p}</p>`; dOut.hidden = false; };
+$('#dOk').onclick = () => { const left = tks.filter(x => !x.checked).length; if (left) return rec('Not yet', `${left} of ${tks.length} checks above still need a tick before this can go into the preliminaries.`); track('yes');
+  rec('Decision recorded', `SiteVolt ${S.size.n}, ${nf(S.size.kwh)} kWh, at ${RM(S.s3)} for ${PRICE.months} months. The tool suggested: ${S.rec}. Decided by the QS on ${dl0(new Date(), {day: 'numeric', month: 'long', year: 'numeric'})}. Demo only, nothing was sent.`); };
+$('#dNo').onclick = () => { track('no'); rec('Decision recorded', `Usual supply kept: ${S.gen[0]} kVA diesel generator, about ${RM(S.d3)} for ${PRICE.months} months. The tool suggested: ${S.rec}. The person's choice is final.`); };
+
+/* ---- dashboard ---- */
+const now0 = new Date(), DAYIN = 41, TERM = PRICE.months * 30, solarAt = h => h > 7 && h < 19 ? Math.sin((h - 7) / 12 * Math.PI) : 0;
+const rng = n => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5; return x - Math.floor(x); };
+let view = 30, D = {};
+const HR = Array.from({length: 24}, (_, h) => (h >= 8 && h <= 18 ? (h === 13 ? .5 : .82 + rng(h) * .3) : h === 7 || h === 19 ? .4 : .13));
+const HS = HR.reduce((a, b) => a + b, 0);
+const dl0 = (d, o) => d.toLocaleDateString('en-MY', o || {day: 'numeric', month: 'short'});
+function dash() {
+  const days = []; for (let i = DAYIN - 1; i >= 0; i--) { const d = new Date(now0); d.setDate(d.getDate() - i); const k = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(), v = S.day * (d.getDay() ? .86 + rng(k) * .26 : .14); days.push({d, v, s: Math.min(v, S.sun * (.7 + rng(k + 9) * .6))}); }
+  const h = now0.getHours(), hrs = HR.map((f, i) => ({h: i, v: S.day * f / HS, s: 0})).map(x => ({...x, s: Math.min(x.v, S.sun * solarAt(x.h + .5) / 7.6)}));
+  const part = hrs.slice(0, h).reduce((t, x) => t + x.v, 0); days[days.length - 1].v = part; days[days.length - 1].s = hrs.slice(0, h).reduce((t, x) => t + x.s, 0);
+  const all = days.reduce((t, x) => t + x.v, 0), proj = S.use3, inc = S.size.inc, cyc = Math.min(S.gap, 60), done = (DAYIN * 26 / 30) % cyc, left = Math.max(1, Math.round((cyc - done) * 30 / 26));
+  D = {days, hrs, h, all, proj, left, bat: 1 - (1 - K.low) * done / cyc, swaps: Math.floor(DAYIN * 26 / 30 / cyc)};
+  const start = days[0].d, end = new Date(start), nxt = new Date(now0); end.setDate(end.getDate() + TERM); nxt.setDate(nxt.getDate() + left);
+  $('#dS').textContent = `${coName()}, size ${S.size.n} battery. Day ${DAYIN} of ${TERM}, plan renews ${dl0(end, {day: 'numeric', month: 'long', year: 'numeric'})}.`;
+  $('#lD').textContent = nf(all * K.lpk) + ' L';
+  $('#dB').innerHTML = kv([['Next battery swap', 'about ' + dl0(nxt)], ['Swaps done', D.swaps], ['Used so far', nf(all) + ' kWh'], ['Included', nf(inc) + ' kWh'], ['Excess so far', RM(Math.max(0, all - inc) * PRICE.excess)], ['Subscription', 'Paid to ' + dl0(end)]]);
+  $('#cap').value = st.cap; $('#capO').textContent = nf(st.cap) + ' kWh';
+  const hot = proj > st.cap, w = $('#capW'); w.className = 'warn' + (hot ? ' hot' : ''); w.textContent = hot ? `The plan is heading for ${nf(proj)} kWh, ${nf(proj - st.cap)} over this limit.` : `On track for ${nf(proj)} kWh, inside this limit.`;
+  const it = S.items.filter(x => x.day).sort((a, b) => b.day - a.day); $('#dE').innerHTML = it.map(x => `<div class="er"><span style="color:inherit;text-align:left">${x.n}</span><div><i style="width:${x.day / it[0].day * 100}%"></i></div><span class="num">${nf(x.day)} kWh</span></div>`).join('') || '<p class="fine">Add equipment in the power calculator to see the split.</p>';
+  tick(); chart();
+}
+function tick() {
+  if (!S) return; const t = new Date(), h = t.getHours() + t.getMinutes() / 60, w = Math.sin(t / 7000) * .04 + Math.sin(t / 2900) * .02, kw = S.day * HR[t.getHours()] / HS * (1 + w), sol = S.sun / 7.6 * solarAt(h) * (1 + w), b = (D.bat || 1) * 100;
+  $('#lK').textContent = nf(kw, 1) + ' kW'; $('#lS').textContent = nf(sol, 1) + ' kW'; $('#lB').textContent = nf(b) + '%'; $('#lBb').style.width = b + '%'; $('#hT').textContent = nf(28.4 + w * 9, 1) + ' °C'; D.kw = kw; D.b = b;
+}
+setInterval(tick, 2500);
+const svg = $('#chart'); let bars = [];
+function chart() {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !D.days) return;
+  const a = view === 30 ? D.days.slice(-30) : D.hrs, l = 52, bt = 28, ih = H - bt - 10, mx0 = Math.max(1, ...a.map(x => x.v)), p = 10 ** Math.floor(Math.log10(mx0)), mx = [1, 1.5, 2, 3, 5, 7.5, 10].map(k => k * p).find(k => k >= mx0), bw = (W - l) / a.length; let s = '';
+  [0, .5, 1].forEach(f => { const y = 10 + ih * (1 - f); s += `<line x1="${l}" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.14)"/><text x="${l - 8}" y="${y + 4}" text-anchor="end">${nf(mx * f, mx < 10 && f === .5 ? 1 : 0)}</text>`; });
+  a.forEach((x, i) => { const X = l + i * bw + bw * .14, w = bw * .72, hs = x.s / mx * ih, hv = x.v / mx * ih, fut = view === 1 && x.h >= D.h; s += `<g data-i="${i}" opacity="${fut ? .3 : 1}"><rect x="${l + i * bw}" y="0" width="${bw}" height="${H - bt}" fill="transparent"/><rect x="${X}" y="${10 + ih - hv}" width="${w}" height="${Math.max(0, hv - hs)}" fill="#8d9290"/><rect x="${X}" y="${10 + ih - hs}" width="${w}" height="${hs}" fill="#b8ff3c"/></g>`;
+    const every = view === 30 ? (W < 520 ? 10 : 5) : (W < 520 ? 6 : 3); if (view === 30 ? (a.length - 1 - i) % every === 0 : i % every === 0) s += `<text x="${clamp(X + w / 2, l + 10, W - 20)}" y="${H - 6}" text-anchor="middle">${view === 30 ? (i === a.length - 1 ? 'Today' : dl0(x.d)) : String(x.h).padStart(2, '0') + ':00'}</text>`; });
+  svg.innerHTML = s; bars = a; say0();
+}
+const say0 = () => { $('#read').textContent = view === 30 ? `${nf(bars.reduce((t, x) => t + x.v, 0))} kWh in the last 30 days` : `${nf(D.days[D.days.length - 1].v)} kWh so far today. Faded hours are forecast`; };
+svg.addEventListener('pointermove', e => { const g = e.target.closest('g'); if (!g) return; const x = bars[g.dataset.i]; $('#read').textContent = `${view === 30 ? dl0(x.d, {weekday: 'short', day: 'numeric', month: 'short'}) : String(x.h).padStart(2, '0') + ':00'}: ${nf(x.v)} kWh, ${nf(x.v ? x.s / x.v * 100 : 0)}% solar`; });
+svg.addEventListener('pointerleave', say0);
+const setV = v => { view = v; $('#v30').setAttribute('aria-pressed', v === 30); $('#v1').setAttribute('aria-pressed', v === 1); chart(); };
+$('#v30').onclick = () => setV(30); $('#v1').onclick = () => setV(1);
+const chartRO = new ResizeObserver(chart); chartRO.observe(svg);
+$('#startP').onclick = () => { track('plan'); $('#startP').textContent = 'Demo plan started'; const m = `Demo order placed: size ${S.size.n}, ${RM(S.size.sub)} for ${PRICE.months} months.`; $('#startN').textContent = `${m} No payment taken. The dashboard shows how day ${DAYIN} would look.`; if (acct.user) toast(m); else note = m + ' Sign in to see it (any login works).'; goTo('dashboard'); };
+
+/* ---- navigation, and darkness when the power is off ---- */
+const nav = $('nav'), secs = ['what', 'how', 'need', 'method', 'compare', 'check', 'plan', 'faq', 'survey'];   // page order
+$('#menu').onclick = () => { const o = nav.classList.toggle('open'); $('#menu').setAttribute('aria-expanded', o); };
+nav.addEventListener('click', e => { if (e.target.closest('.go')) nav.classList.remove('open'); });
+let lastK = '';
+function where() {
+  if (B.dataset.view !== 'home') { const d = B.dataset.view !== 'login'; nav.classList.toggle('solid', d); B.classList.toggle('below', d); $$('nav .go').forEach(b => b.setAttribute('aria-current', false)); return; }
+  const H = innerHeight, y = scrollY, cmp = $('#what').offsetTop; let cur = y < $('#inside').offsetTop - H * .3 ? 'site' : 'open';
+  secs.forEach(id => { if (y > $('#' + id).offsetTop - H * .5) cur = id === 'what' ? 'how' : id; });
+  const k = cur + (y > cmp - 90) + (y > cmp - H * .55); if (k === lastK) return; lastK = k;
+  nav.classList.toggle('solid', y > cmp - 90); B.classList.toggle('below', y > cmp - H * .55);
+  $$('nav .go').forEach(b => b.setAttribute('aria-current', (b.dataset.go || b.getAttribute('href').slice(1)) === cur));
+}
+addEventListener('scroll', where, {passive: true}); addEventListener('resize', () => { lastK = ''; where(); });
+addEventListener('pointermove', e => { if (!B.classList.contains('on')) { $('#tor').style.setProperty('--x', e.clientX + 'px'); $('#tor').style.setProperty('--y', e.clientY + 'px'); } }, {passive: true});
+$('#offp').onclick = () => $('#sw1').click();
+
+/* ---- small messages and the report window ---- */
+const toastEl = $('#toast'), modal = $('#modal'), mbox = $('#mbox'); let tt, back = null;
+function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 3200); }
+function openModal(html, label) { back = document.activeElement; mbox.setAttribute('aria-label', label); mbox.innerHTML = html; modal.hidden = false; const f = mbox.querySelector('button'); f && f.focus({preventScroll: true}); }
+function closeModal() { modal.hidden = true; back && back.focus(); }
+modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+/* ---- views: #login, #dashboard, #owner, anything else is the home page ---- */
+let pend = null, note = '';   // note: a message to show instead of the usual sign-in prompt
+function show(v, sec) {
+  if (v === 'owner' && !isOwner()) { v = 'login'; setRole('owner'); toast('Sign in as the owner to open this view (any login works)'); }
+  if (v === 'dashboard' && !acct.user) { v = 'login'; setRole('contractor'); toast(note || 'Sign in to open your dashboard (any login works)'); note = ''; }
+  if (v !== 'login') setRole('contractor');
+  const was = B.dataset.view; B.dataset.view = v;
+  ['login', 'home', 'dashboard', 'owner'].forEach(n => { $('#v-' + n).hidden = n !== v; });
+  nav.hidden = $('#foot').hidden = v === 'login'; nav.classList.remove('open'); $('#menu').setAttribute('aria-expanded', false);
+  help.hidden = isOwner() || v === 'login'; if (help.hidden) chat.hidden = true; renderChat();
+  $('#acct').textContent = isOwner() ? 'Owner view' : acct.user ? 'Dashboard' : 'Sign in'; $('#acct').href = isOwner() ? '#owner' : acct.user ? '#dashboard' : '#login';
+  if (v !== 'home') scrollTo(0, 0);
+  else if (was !== 'home') {
+    SV.wake(); const p = pend, t = sec && document.getElementById(sec); pend = null;
+    if (p) SV.jump(p, true); else if (t && t.closest('#v-home')) t.scrollIntoView(); else scrollTo(0, 0);
+  }
+  if (v === 'dashboard') dash();
+  if (v === 'owner') owner();
+  lastK = ''; where();
+}
+function route() { const h = location.hash.slice(1); if (h === 'sources') $('#srcD').open = true; if (['login', 'dashboard', 'owner'].includes(h)) show(h); else show(!h && acct.user ? (isOwner() ? 'owner' : 'dashboard') : 'home', h); }
+const goTo = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
+SV.toHome = k => { pend = k; goTo('home'); };
+addEventListener('hashchange', route);
+
+/* ---- what the owner can see: kept in this browser only, never sent ---- */
+const blank = () => ({log: [], req: [], st: {}, chats: {}, tix: []});
+let book = blank(), keep = true; try { localStorage.setItem('sv-test', '1'); localStorage.removeItem('sv-test'); } catch (e) { keep = false; }   // no storage: remember until the page closes
+const loadBook = () => { if (keep) try { const o = JSON.parse(localStorage.getItem('sv-owner') || 'null') || {}, b = blank(); for (const k in b) if (o[k] && typeof o[k] === 'object' && Array.isArray(o[k]) === Array.isArray(b[k])) b[k] = o[k]; book = b; } catch (e) {} };
+const saveBook = () => { try { localStorage.setItem('sv-owner', JSON.stringify(book)); } catch (e) {} };
+loadBook();
+const KIND = {in: 'Signed in', out: 'Signed out', plan: 'Started a demo plan', esg: 'Opened the ESG report', ask: 'Asked for a site survey', yes: 'Chose SiteVolt', no: 'Kept the usual supply', help: 'Asked support for help', sos: 'Reported a possible emergency'};
+function track(k, co) { const u = acct.user, r = isOwner() ? 1 : 0; loadBook(); book.log.unshift({t: Date.now(), k, r, co: co || (r ? u.name : u ? u.co : 'Visitor, not signed in'), who: u && !co ? u.email : ''}); book.log.length = Math.min(book.log.length, 200); saveBook(); }
+
+/* ---- demo login ---- */
+const isOwner = () => !!acct.user && acct.user.role === 'owner';
+const coName = () => { if (acct.user && !isOwner()) return acct.user.co; const x = book.log.find(l => l.k === 'in' && !l.r); return x ? x.co : 'Demo Builders Sdn Bhd'; };
+let role = 'contractor';
+function setRole(r) {
+  role = r; const o = r === 'owner'; $$('#lRole button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
+  $('#lH').textContent = o ? 'Every site office, on one screen.' : 'Your site office\'s power, on one screen.'; $('#lCoT').textContent = o ? 'Your name' : 'Company'; $('#lCo').placeholder = o ? 'e.g. Aina' : 'e.g. Demo Builders Sdn Bhd';
+  $('#lEmail').placeholder = o ? 'you@sitevolt.example' : 'you@company.com.my'; $('#demoBtn').textContent = o ? 'Use the demo owner account' : 'Use the demo contractor account';
+}
+$('#lRole').onclick = e => { const r = e.target.dataset.r; if (r) setRole(r); };
+function login(email, co) {
+  if (role === 'owner') { acct.user = {email, role: 'owner', name: co || OWNER, co: 'SiteVolt'}; saveAcct(); track('in'); SV.power(true); goTo('owner'); return toast('Signed in as ' + acct.user.name + '.'); }
+  acct.user = {email, co: co || (email.split('@')[1] || 'Demo').split('.')[0].replace(/^./, c => c.toUpperCase()) + ' Builders'};
+  saveAcct(); track('in'); SV.power(true); goTo('dashboard'); toast('Signed in as ' + acct.user.co + '. Your site office is powered.');
+}
+$('#loginForm').onsubmit = e => { e.preventDefault(); login($('#lEmail').value.trim(), $('#lCo').value.trim()); $('#lPw').value = ''; };
+$('#demoBtn').onclick = () => role === 'owner' ? login('owner@sitevolt.example', '') : login('demo@demobuilders.com.my', 'Demo Builders Sdn Bhd');
+$('#outBtn').onclick = $('#oOut').onclick = () => { track('out'); acct.user = null; saveAcct(); SV.power(false); goTo('home'); toast('Signed out. Lights off.'); };
+
+/* ---- site survey request: a mock, nothing leaves the page ---- */
+{ const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); $('#svD').min = d.toISOString().slice(0, 10); }
+$('#svForm').onsubmit = e => {
+  e.preventDefault(); const v = id => esc($(id).value.trim()), box = $('#svDone');
+  box.innerHTML = `<h3>Thanks, ${v('#svN')}. Your request is ready.</h3><p>${v('#svC')}, ${v('#svL')}. Power needed from ${esc(dl0(new Date($('#svD').value + 'T00:00'), {day: 'numeric', month: 'long', year: 'numeric'}))}. Today: ${v('#svP').toLowerCase()}.</p><p>In the real service, an engineer would reply to ${v('#svE')} to book a visit. This is a prototype, so nothing was sent. It now shows in the <a href="#owner">owner view</a> in this browser.</p><button class="textb" id="svAgain" style="margin-top:14px">Start again</button>`;
+  const raw = id => $(id).value.trim(); track('ask', raw('#svC')); book.req.unshift({id: 'q' + Date.now(), co: raw('#svC'), who: raw('#svN'), at: raw('#svL'), d: raw('#svD'), z: S.size.n, rm: S.s3}); book.req.length = Math.min(book.req.length, 50); saveBook();
+  $('#svForm').hidden = true; box.hidden = false; box.focus({preventScroll: true}); if (box.getBoundingClientRect().top < 90) $('#survey').scrollIntoView();
+  $('#svAgain').onclick = () => { $('#svForm').reset(); $('#svForm').hidden = false; box.hidden = true; box.innerHTML = ''; $('#svN').focus(); };
+};
+
+/* ---- video ---- */
+function embedUrl(u) {
+  let m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); if (m) return 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0';
+  m = u.match(/vimeo\.com\/(\d+)/); if (m) return 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1';
+  return '';
+}
+$('#playBtn').onclick = () => {
+  const src = embedUrl(VIDEO_URL), box = $('#vid'), cover = [...box.children];
+  if (src) { box.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="SiteVolt video"></iframe>`; return; }
+  const v = document.createElement('video'); v.controls = v.playsInline = true; v.poster = 'sitevolt-film.jpg'; v.setAttribute('aria-label', 'SiteVolt film: from blackout to battery');
+  v.onerror = () => { box.replaceChildren(...cover); toast('The film could not load. Keep sitevolt-film.mp4 in the same folder as this page.'); };
+  v.src = VIDEO_URL; box.replaceChildren(v); v.focus({preventScroll: true}); v.play().catch(() => {});
+};
+/* stop the film when the visitor moves to another view */
+addEventListener('hashchange', () => { const v = $('#vid video'); if (v && B.dataset.view !== 'home') v.pause(); });
+
+/* ---- owner view: this browser's records plus made-up contractors A to G ---- */
+const FLEET = [['Contractor A', 'Shah Alam', 1, 9, 2], ['Contractor B', 'Cheras', 0, 12, 7], ['Contractor C', 'Puchong', 1, 11, 4], ['Contractor D', 'Klang', 2, 14, 11], ['Contractor E', 'Kajang', 0, 8, 1]];   // name, place, size (S 0, M 1, L 2), days between swaps, offset
+const ASKS = [{id: 's1', co: 'Contractor F', at: 'Rawang', z: 'M', rm: PRICE.sizes[1].sub, in: 12, st: 'New'}, {id: 's2', co: 'Contractor G', at: 'Subang Jaya', z: 'S', rm: PRICE.sizes[0].sub, in: 25, st: 'Called'}];
+const STEPS = ['New', 'Called', 'Visit booked', 'Closed'];
+const midnight = i => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); return d; }, dayNo = d => Math.round((d - d.getTimezoneOffset() * 6e4) / 864e5);
+function sampleLog() {
+  const out = []; for (let i = 0; i < 14; i++) { const d = midnight(i), k = dayNo(d) % 5000, n = d.getDay() ? 1 + Math.floor(rng(k) * 4) : 0; for (let j = 0; j < n; j++) { const t = +d + (8 + rng(k + j * 7 + 1) * 9) * 36e5, f = FLEET[Math.floor(rng(k * 3 + j * 5) * FLEET.length)]; if (t < Date.now()) out.push({t, k: 'in', co: f[0], who: f[1] + ' site office', s: 1}); } }
+  return out;
+}
+const clock = t => { const d = new Date(t), h = d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}); return t >= +midnight(0) ? 'Today, ' + h : dl0(d) + ', ' + h; };
+let mine = false, seen = [];
+function owner() {
+  const all = [...book.log, ...sampleLog()].sort((a, b) => b.t - a.t), ins = all.filter(x => x.k === 'in' && !x.r), today = dayNo(midnight(0)); seen = mine ? all.filter(x => !x.s) : all;
+  inbox();
+  // batteries: the demo contractor follows the calculator, the rest are samples
+  const fleet = [{co: coName(), at: 'Uses the calculator', z: S.size, bat: D.bat, left: D.left, me: 1}, ...FLEET.map(([co, at, z, gap, off]) => { const p = (today + off) % gap; return {co, at, z: PRICE.sizes[z], bat: 1 - (1 - K.low) * p / gap, left: gap - p}; })].map(f => ({...f, key: 'f:' + (f.me ? 'me' : f.co)})).map(f => ({...f, ok: book.st[f.key] === today + f.left})).sort((a, b) => a.left - b.left);
+  const asks = [...book.req.map(r => ({...r, me: 1, st: 'New'})), ...ASKS].map(r => ({...r, st: book.st['r:' + r.id] || r.st})), due = fleet.filter(f => f.left <= 3), fresh = asks.filter(r => r.st === 'New').length, now = ins.filter(x => x.t >= +midnight(0));
+  $('#oS').textContent = `Signed in as ${acct.user ? acct.user.name : OWNER}. Sign-ins, requests and swaps in one place.`;
+  $('#oA').textContent = now.length; $('#oA2').textContent = `${now.filter(x => !x.s).length} from this browser`;
+  $('#oB').textContent = fresh; $('#oB2').textContent = `${asks.length} in the list`;
+  $('#oC').textContent = due.length; $('#oC2').textContent = `${due.filter(f => f.ok).length} booked`;
+  $('#oD').textContent = fleet.length; $('#oD2').textContent = `${RM(fleet.reduce((t, f) => t + f.z.sub, 0))} for ${PRICE.months} months`;
+  const cols = Array.from({length: 14}, (_, i) => { const a = +midnight(13 - i), b = +midnight(12 - i), x = ins.filter(l => l.t >= a && l.t < b), me = x.filter(l => !l.s).length; return {d: new Date(a), me, s: mine ? 0 : x.length - me}; }), top = Math.max(4, ...cols.map(c => c.me + c.s));
+  $('#oM').innerHTML = cols.map(c => `<div title="${dl0(c.d)}: ${c.me + c.s}">${c.me + c.s ? `<b>${c.me + c.s}</b>` : ''}<i class="me" style="height:${c.me / top * 92}px"></i><i style="height:${c.s / top * 92}px"></i><span>${c.d.getDate()}</span></div>`).join('');
+  $('#oM').setAttribute('aria-label', `Contractor sign-ins a day for 14 days, ${cols.reduce((t, c) => t + c.me + c.s, 0)} in total`);
+  $('#oL').innerHTML = seen.slice(0, 8).map(x => `<li><time>${clock(x.t)}</time><div><b>${esc(x.co)}</b><small>${KIND[x.k] || ''}${x.r ? ' as owner' : ''}${x.who ? ', ' + esc(x.who) : ''}</small></div><span class="tag${x.s ? '' : ' me'}">${x.s ? 'Sample' : 'This browser'}</span></li>`).join('') || '<li style="display:block">No sign-ins in this browser yet.</li>';
+  $('#oR').innerHTML = asks.map(r => { const d = r.d ? new Date(r.d + 'T00:00') : midnight(-r.in); return `<li><div><b>${esc(r.co)}</b><small>${esc(r.at)}, from ${esc(dl0(d))}</small><small>Size ${esc(r.z)}, about ${RM(r.rm)}${r.who ? ', ' + esc(r.who) : ''}</small></div><select class="txt" data-id="${esc(r.id)}" aria-label="Status for ${esc(r.co)}">${STEPS.map(s => `<option${s === r.st ? ' selected' : ''}>${s}</option>`).join('')}</select></li>`; }).join('');
+  $('#oT').innerHTML = '<div class="fh"><span>Contractor</span><span>Battery left</span><span>Next swap</span><span>Plan</span><span></span></div>' + fleet.map(f => `<div class="${f.left <= 3 ? 'low' : ''}"><div><b>${esc(f.co)}</b><small>${f.me ? '<a href="#dashboard">Open this dashboard</a>' : f.at}</small></div><div class="num">${nf(f.bat * 100)}% of ${nf(f.z.kwh)} kWh<em><i style="width:${f.bat * 100}%"></i></em></div><span class="due">${f.left === 1 ? 'Tomorrow' : 'In ' + f.left + ' days'}</span><span class="num">${f.z.n}, ${RM(f.z.sub)}</span><button data-k="${esc(f.key)}" data-v="${today + f.left}" aria-pressed="${f.ok}">${f.ok ? 'Swap booked' : 'Book swap'}</button></div>`).join('');
+}
+$('#oF').onclick = e => { const f = e.target.dataset.f; if (!f) return; mine = f === 'me'; $$('#oF button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); owner(); };
+$('#oR').onchange = e => { const id = e.target.dataset.id; book.st['r:' + id] = e.target.value; saveBook(); owner(); const n = $$('#oR select').find(s => s.dataset.id === id); n && n.focus({preventScroll: true}); };
+$('#oT').onclick = e => { const {k, v} = e.target.dataset; if (!k) return; if (book.st[k] === +v) delete book.st[k]; else { book.st[k] = +v; toast('Swap booked (demo)'); } saveBook(); owner(); const n = $$('#oT button').find(b => b.dataset.k === k); n && n.focus({preventScroll: true}); };
+$('#oCsv').onclick = () => saveCsv('SiteVolt-sign-ins.csv', [['Time', 'Company or name', 'Action', 'Detail', 'Source'], ...seen.map(x => [new Date(x.t).toLocaleString('en-GB'), x.co, KIND[x.k] || '', x.who || '', x.s ? 'Sample' : 'This browser'])].map(r => r.map(cell).join(',')).join('\n'), 'Sign-in list saved');
+$('#oClr').onclick = () => { openModal('<h2>Clear this browser\'s records?</h2><p style="margin-top:12px">This removes the demo sign-ins, survey requests, support chats and swap bookings kept in this browser. The sample contractors stay.</p><div class="mact"><button class="btn ghost" data-close>Keep them</button><button class="btn" id="oYes">Clear records</button></div>', 'Clear records'); $('#oYes').onclick = () => { book = blank(); saveBook(); closeModal(); owner(); toast('Records cleared'); }; };
+addEventListener('storage', e => { if (e.key !== 'sv-owner') return; const n = book.log.length ? book.log[0].t : 0; loadBook(); renderChat(); if (!help.hidden && chat.hidden && conv().un) toast('Support replied. Open the chat to read it.'); if (B.dataset.view !== 'owner') return; owner(); const x = book.log[0]; if (x && x.t > n) toast(`${x.co}: ${(KIND[x.k] || '').toLowerCase()}`); });
+setInterval(() => { if (B.dataset.view === 'owner' && !$('#v-owner').contains(document.activeElement)) owner(); }, 30000);
+
+/* ---- support chat: a mock. Scripted answers first, then a person, who replies from the owner view ---- */
+const chat = $('#chat'), help = $('#help'), clog = $('#clog'), chips = $('#chips');
+const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+const HELLO = 'Hi, I am the SiteVolt assistant. This is a demo, so my answers are scripted and not live AI. I can sort out common problems. If it needs a person, I will pass it on.';
+const FIRST = ['Why is my usage high?', 'A breaker tripped', 'When is the next swap?', 'Talk to a person'], FIX = ['That fixed it', 'It did not work', 'Talk to a person'], MORE = ['That helps', 'Not what I asked', 'Talk to a person'];
+const chatKey = () => acct.user && !isOwner() ? acct.user.email : 'visitor';   // each sign-in has its own chat
+const conv = () => book.chats[chatKey()] || (book.chats[chatKey()] = {m: [], tk: null, un: 0, c: 'first'});   // m: messages, tk: open ticket, un: unread, c: which quick replies
+const ticket = () => { const c = conv(); return c.tk && book.tix.find(t => t.id === c.tk) || null; };
+/* checked before anything else. It is meant to react too often, not too rarely */
+const RISK = /\b(on fire|fire|flames?|smok(e|ing|y)|burning|burnt|burned|spark(s|ing)?|electric(al)? shock|electrocut\w*|(got|get|getting|was|been) (a )?shock(ed)?|explo(de|ded|sion|ding)|swollen|bulging|hissing|overheat\w*|(too|very|really) hot|(strange|weird|gas|chemical|funny) smell|smells? (of|like)|injur(ed|y|ies)|unconscious|kebakaran|terbakar|berasap|ada (api|asap)|renjatan|kejutan elektrik)\b/i;
+const danger = t => RISK.test(/\b(off|trigger\w*|activat\w*|releas\w*|ring\w*)\b/i.test(t) ? t : t.replace(/\bfire[- ](suppression|system|detect\w*|certificate|drill)\b|\b(burn(ing|ed|t)?|smok\w*) (diesel|fuel)\b/gi, ''));   // asking about the fire system is not a fire
+const HUMAN = /\b(human|person|agent|someone|staff|manager|engineer|technician|refund|dispute|complain\w*|orang|manusia)\b/i;
+const plain = x => FIRST[3] === x || FIX.includes(x) || MORE.includes(x) || (HUMAN.test(x) && x.split(/\s+/).length < 7 && !/refund|dispute|complain/i.test(x));   // says nothing about the problem itself
+function gist() { const m = conv().m; for (let i = m.length - 1; i >= 0; i--) { if (m[i].k === 'sys' || m[i].x === FIX[0] || m[i].x === MORE[0]) return ''; if (m[i].k === 'me' && !plain(m[i].x)) return m[i].x; } return ''; }
+
+function reply(t) {   // EDIT ME: the scripted answers. x: the answer, c: quick replies to show, pass: why a person is needed
+  const has = r => r.test(t), M = PRICE.months, big = S.items.slice().sort((a, b) => b.day - a.day)[0], next = new Date(); next.setDate(next.getDate() + D.left);
+  const mineIt = s => acct.user && !isOwner() ? s[0].toUpperCase() + s.slice(1) : 'Going by the office in the calculator, ' + s;
+  if (t === FIX[0] || t === MORE[0] || has(/^(thanks|thank you|terima kasih|tq|ok|okay)\b/i)) return {x: 'Glad that helped. I am here if anything else comes up.', c: 'first'};
+  if (t === FIX[1]) return {x: 'Sorry about that. Please leave it as it is. I am passing this to a person.', pass: 'The basic fix did not work'};
+  if (t === MORE[1]) return {x: 'Sorry about that. I am passing your question to a person.', pass: 'The assistant did not answer the question'};
+  if (HUMAN.test(t)) return gist() ? {x: 'Of course. I am passing you to a person now.', pass: 'Asked for a person'} : {x: 'Of course. In one line, what is the problem? I will pass it on with this chat.', c: 'ask'};
+  if (has(/(open|unlock).{0,20}(cabinet|container|door|unit|panel)|wiring|rewire|bypass/i)) return {x: 'Please keep the cabinets closed and leave the wiring alone. That is a job for an engineer, so I am passing this on.', pass: 'Needs an engineer'};
+  if (has(/\b(crane|hoist|pump|weld\w*)\b/i)) return {x: 'The battery unit is for the site office only. Cranes, hoists, pumps and welding sets need their own supply.', c: 'more'};
+  if (has(/\b(whole|entire|everything|all the|blackout)\b/i) && has(/\b(off|out|dead|dark|down|blackout|no power)\b/i)) return {x: 'If the whole office has lost power, a person should look at it now. Please keep the cabinets closed. I am passing this on.', pass: 'The whole office has no power'};
+  if (has(/trip|breaker|no power|power cut|lights? (are |is )?(off|out)|not working|does ?n.?t work|\bdead\b/i)) return {x: 'Switch off the equipment on that circuit, then reset its breaker once on the output panel. Keep the cabinets closed. If it trips again, stop there and tell me.', c: 'fix'};
+  if (has(/\b(more power|bigger|upgrade|extra (unit|battery|power)|extend|cancel\w*|contract|relocate|move|moving|shift)\b/i)) return {x: 'That changes your plan, so a person has to agree it with you. I am passing it on.', pass: 'Wants to change the plan'};
+  if (has(/report|\besg\b|\bcsv\b|\bco2\b|carbon/i)) return {x: 'Open the dashboard and press "Download ESG report". It lists the energy used, the solar share and the CO₂ avoided, and saves as a CSV file.', c: 'more'};
+  if (has(/battery.{0,24}(left|level|remain|now|percent|full|empty|low)|(how much|how many|what).{0,12}(battery|percent|charge (is )?left)|run out/i) && !has(/how much (is|does|for|to)\b/i)) return {x: mineIt(`the battery is at about ${nf(D.b)}% of ${nf(S.size.kwh)} kWh. The next swap is about ${dl0(next)}.`), c: 'more'};
+  if (has(/swap|(new|change|replace).{0,12}battery/i)) return {x: mineIt(S.day ? `the next battery swap is about ${dl0(next)}. Swaps are included in the plan, and the lorry comes at about ${K.low * 100}% charge, before it runs out.` : 'there is no equipment yet, so no swap is planned.'), c: 'more'};
+  if (has(/\b(bill|usage|use|using|fee|high|expensive|excess|extra charges?)\b/i) && big && big.day) return {x: mineIt(`the most energy goes on ${big.n.split(',')[0].toLowerCase()} use, about ${nf(big.day)} kWh a day. The ${M}-month plan is heading for ${nf(D.proj)} kWh with ${nf(S.size.inc)} kWh included, `) + (S.over ? `so expect about ${RM(S.over * PRICE.excess)} extra. ` : 'so there is no extra charge. ') + 'Running it for fewer hours is the quickest way to use less.', c: 'more'};
+  if (has(/\b(price|pricing|cost|plans?|package|subscription)\b|how much/i)) return {x: `The plan is for ${M} months with swaps included: ${PRICE.sizes.map(b => `size ${b.n} is ${RM(b.sub)}`).join(', ')}. Use above the included amount is RM ${PRICE.excess.toFixed(2)} per kWh. The calculator shows which size fits.`, c: 'more'};
+  if (has(/solar|panel|cloud|rain/i)) return {x: 'The roof panels still work under cloud, but they make less. The battery then drains faster and the swap comes earlier. Extra swaps are included.', c: 'more'};
+  if (has(/battery|percent/i)) return {x: mineIt(`the battery is at about ${nf(D.b)}% of ${nf(S.size.kwh)} kWh. The next swap is about ${dl0(next)}.`), c: 'more'};
+  if (has(/survey|quote|visit/i)) return {x: 'Fill in the site survey form near the end of the home page. Your calculator numbers go with it.', c: 'more'};
+  if (has(/^(hi|hello|hey|salam|assalam\w*|good (morning|afternoon|evening))\b/i)) return {x: 'Hello. What can I help with?', c: 'first'};
+  return {x: 'I am not sure about that one, so I am passing it to a person.', pass: 'The assistant had no answer'};
+}
+
+const bubble = (k, x) => { const m = el('div', ('m ' + k).trim()); if (k === 'hu') m.append(el('small', '', 'Support team')); m.append(el('span', '', x)); return m; };
+let shownKey = '', shownN = 0, busy = false;
+function renderChat() {
+  const k = chatKey(), c = conv(), t = ticket(), open = !chat.hidden;
+  if (k !== shownKey || c.m.length < shownN) { clog.replaceChildren(bubble('', HELLO)); shownKey = k; shownN = 0; }
+  const fresh = c.m.slice(shownN); fresh.forEach(x => clog.append(bubble(x.k, x.x))); shownN = c.m.length;
+  $('#chN').textContent = t ? 'Support team' : 'SiteVolt assistant';
+  $('#chS').textContent = !t ? 'Mock assistant. Passes hard problems to a person' : t.msgs.some(x => x.f === 's') ? 'You are chatting with a person' : 'Waiting for a person to reply';
+  const list = busy ? [] : t ? [['Reply as the support team', () => { chat.hidden = true; goTo('owner'); }], ['Back to the assistant', leave]] : (c.c === 'ask' ? [] : c.c === 'fix' ? FIX : c.c === 'more' ? MORE : FIRST).map(x => [x, () => send(x)]);
+  chips.replaceChildren(...list.map(([x, f]) => { const b = el('button', '', x); b.type = 'button'; b.onclick = () => { f(); if (!chat.hidden) focusChat(); }; return b; }));
+  if (open && c.un) { c.un = 0; saveBook(); } help.classList.toggle('new', !!c.un); help.setAttribute('aria-label', c.un ? 'Support chat, new reply' : 'Support chat');
+  if (fresh.length || open) clog.scrollTop = 1e9;
+}
+function add(k, x, c) { loadBook(); const v = conv(); v.m.push({k, x}); if (v.m.length > 200) v.m.splice(0, 50); if (c) v.c = c; saveBook(); renderChat(); }
+async function send(v) {
+  const t = v.trim().slice(0, 1000); if (!t || busy) return; add('me', t);
+  if (danger(t)) { add('sos', 'Move everyone well away from the unit now and call 999. Do not open it or try to deal with it yourself.' + (/shock|electrocut|renjatan|kejutan/i.test(t) ? ' Do not touch anyone who may still be in contact with the power.' : '')); return ticket() ? more(t, true) : pass('Possible emergency', true); }
+  if (ticket()) return more(t);
+  if (conv().c === 'ask') return pass('Asked for a person');
+  const k = chatKey(), a = reply(t), dots = bubble('', 'Typing…'); busy = true; renderChat(); clog.append(dots); clog.scrollTop = 1e9; await new Promise(r => setTimeout(r, 700)); busy = false; dots.remove(); if (k !== chatKey()) return renderChat();
+  add('', a.x, a.c); if (a.pass) pass(a.pass);
+}
+/* hand-over: the whole chat goes with it, so nobody repeats themselves */
+function pass(why, urgent = false) {
+  loadBook(); const c = conv(), g = gist(), id = 't' + Date.now(), u = acct.user;
+  book.tix.unshift({id, key: chatKey(), at: Date.now(), st: 'open', urgent, co: u ? u.co : 'Visitor, not signed in', ctx: u ? `Size ${S.size.n}, battery about ${nf(D.b)}%, next swap in ${D.left} day${D.left === 1 ? '' : 's'}` : 'No account details', sum: why + (g ? `: "${g.slice(0, 220)}"` : ''), msgs: c.m.filter(x => x.k !== 'sys').slice(-30).map(x => ({f: x.k === 'me' ? 'c' : x.k === 'hu' ? 's' : 'a', x: x.x}))});
+  book.tix.length = Math.min(book.tix.length, 30); c.tk = id; c.c = 'first'; saveBook(); track(urgent ? 'sos' : 'help');
+  add('sys', 'Passed to the support team with this whole chat. They reply right here. In this demo, you can open the owner view and reply yourself.');
+}
+function more(x, urgent) { loadBook(); const t = ticket(); if (!t) return; t.msgs.push({f: 'c', x}); t.msgs = t.msgs.slice(-60); const rise = urgent && !t.urgent; t.urgent = t.urgent || !!urgent; if (rise) t.sum = `Possible emergency: "${x.slice(0, 220)}". Earlier: ${t.sum}`; saveBook(); if (rise) { track('sos'); add('sys', 'Marked urgent for the support team.'); } else renderChat(); }
+function leave() { loadBook(); const c = conv(), t = ticket(); if (t) t.st = 'closed'; c.tk = null; c.c = 'first'; saveBook(); add('sys', 'You are back with the assistant.'); }
+const focusChat = () => (innerWidth > 700 ? $('#msg') : chat).focus({preventScroll: true});
+$$('[data-chat]').forEach(b => { b.onclick = () => { if (isOwner()) { goTo('owner'); return toast('You are signed in as the owner. Chats arrive in your support inbox.'); } chat.hidden = false; renderChat(); focusChat(); }; });
+$('#say').onsubmit = e => { e.preventDefault(); const i = $('#msg'), v = i.value; if (busy || !v.trim()) return; i.value = ''; send(v); };
+$('#chX').onclick = () => { chat.hidden = true; help.focus({preventScroll: true}); };
+chat.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') $('#chX').click(); });
+
+/* the owner's side of the chat */
+const TSAMPLE = {id: 's-c', at: Date.now() - 47 * 6e4, st: 'open', urgent: false, s: 1, co: 'Contractor C', ctx: 'Size M, Puchong', sum: 'Wants to change the plan: "We need to move the battery unit to the other side of the site next week."', msgs: [{f: 'c', x: 'We need to move the battery unit to the other side of the site next week.'}, {f: 'a', x: 'That changes your plan, so a person has to agree it with you. I am passing it on.'}]};
+const tickets = () => book.tix.some(t => t.id === TSAMPLE.id) ? book.tix : [...book.tix, TSAMPLE];
+function act(id, fn) {   // change one ticket, and tell the customer's chat about it
+  loadBook(); let t = book.tix.find(x => x.id === id); if (!t && id === TSAMPLE.id) { t = JSON.parse(JSON.stringify(TSAMPLE)); book.tix.push(t); } if (!t) return owner();
+  const c = book.chats[t.key]; fn(t, c && c.tk === id ? c : null); saveBook(); owner();
+}
+function inbox() {
+  const fresh = [], box = $('#oI'), all = tickets(), open = all.filter(t => t.st === 'open').sort((a, b) => (b.urgent - a.urgent) || a.at - b.at), wait = open.filter(t => t.msgs[t.msgs.length - 1].f !== 's').length;
+  $('#oN').textContent = wait ? `${wait} waiting` : 'All answered'; $('#oN').className = 'tag' + (open.some(t => t.urgent) ? ' red' : wait ? ' me' : '');
+  [...box.children].forEach(c => { if (!open.some(t => t.id === c.dataset.id)) c.remove(); });
+  if (!open.length) { box.append(el('p', 'fine', 'No one is waiting. Chats the assistant cannot solve arrive here with a summary and the full conversation.')); return; }
+  open.forEach((t, i) => {
+    let c = [...box.children].find(x => x.dataset.id === t.id);
+    if (!c) {
+      c = el('div'); c.dataset.id = t.id; const f = el('form'), inp = el('input', 'txt'), done = el('button', 'textb', 'Mark solved'); f.autocomplete = 'off'; done.type = 'button'; inp.maxLength = 1000; inp.placeholder = 'Write to the customer'; inp.setAttribute('aria-label', 'Reply to ' + t.co);
+      f.append(inp, el('button', 'btn', 'Reply'), done); c.append(el('div', 'top'), el('span', 'fine'), el('p'), el('div', 'thr'), f);
+      f.onsubmit = e => { e.preventDefault(); const x = inp.value.trim(); if (!x) return; inp.value = ''; act(t.id, (k, ch) => { k.msgs.push({f: 's', x}); if (ch) { ch.m.push({k: 'hu', x}); ch.un = 1; } }); toast(t.s ? 'Reply added (sample customer)' : 'Reply sent to the customer\'s chat'); };
+      done.onclick = () => { act(t.id, (k, ch) => { k.st = 'solved'; if (ch) { ch.tk = null; ch.c = 'first'; ch.m.push({k: 'sys', x: 'Support marked this as solved. The assistant is here if anything else comes up.'}); ch.un = 1; } }); toast('Marked as solved'); };
+    }
+    if (box.children[i] !== c) box.insertBefore(c, box.children[i] || null);
+    c.className = 'tkt' + (t.urgent ? ' urg' : ''); const [top, info, sum, thr] = c.children;
+    top.replaceChildren(el('b', '', t.co), ...(t.urgent ? [el('span', 'tag red', 'Urgent')] : []), el('span', 'tag' + (t.s ? '' : ' me'), t.s ? 'Sample' : 'This browser')); info.textContent = `${clock(t.at)}. ${t.ctx}`; sum.textContent = t.sum;
+    if (thr.children.length !== t.msgs.length) { thr.replaceChildren(...t.msgs.map(m => { const x = el('div', 'm ' + (m.f === 'c' ? 'me' : m.f === 's' ? 'hu' : '')); x.append(el('small', '', m.f === 'c' ? 'Customer' : m.f === 's' ? 'You' : 'Assistant'), el('span', '', m.x)); return x; })); fresh.push(thr); }
+  });
+  fresh.forEach(x => { x.scrollTop = 1e9; });   // after all the cards are in, so the widths are final
+}
+
+/* ---- saving CSV files ---- */
+const cell = x => `"${String(x).replace(/^(?=[=+\-@])/, "'").replace(/"/g, '""')}"`;
+async function saveCsv(name, csv, ok) {
+  if (dl) { try { await dl.save({filename: name, data: csv}); toast(ok); } catch (e) { toast('Download cancelled'); } return; }
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv'})); a.href = u; a.download = name; B.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('Download started');
+}
+
+/* ---- ESG report: same readings and assumptions as the dashboard ---- */
+let dl = null; if (window.claude && claude.use) claude.use('downloads').then(x => { dl = x; }, () => {});
+function report() {
+  const site = $('#dSite').value, long = {day: 'numeric', month: 'short', year: 'numeric'}, sun = D.days.reduce((t, x) => t + x.s, 0), base = D.all * K.lpk * K.co2L / 1000, ours = ((st.chg === 'grid' ? (D.all - sun) * K.grid : 0) + D.swaps * K.trip) / 1000;
+  const rows = [
+    ['Reporting period', `${dl0(D.days[0].d, long)} to ${dl0(now0, long)}`], ['Site', site], ['Contractor', coName()],
+    ['Energy consumed (kWh)', nf(D.all)], ['Solar share (%)', nf(D.all ? sun / D.all * 100 : 0)],
+    ['Emissions, SiteVolt (t CO2e)', nf(ours, 2)], ['Diesel baseline emissions (t CO2e)', nf(base, 2)], ['Emissions avoided (t CO2e)', nf(base - ours, 2)],
+    ['Diesel avoided (L)', nf(D.all * K.lpk)], ['Battery swaps', D.swaps], ['Diesel stored on site (L)', '0']
+  ];
+  const method = `Diesel baseline ${K.lpk.toFixed(2)} L/kWh x ${K.co2L} kg CO2/L. Battery charging ${st.chg === 'grid' ? K.grid.toFixed(2) + ' kg CO2/kWh (grid)' : 'taken as Gentari solar, not confirmed'}, plus ${K.trip} kg CO2 for each swap trip. Sources are listed on the SiteVolt website. Energy readings are sample data.`;
+  track('esg'); const csv = 'Metric,Value\n' + [...rows, ['Method', method]].map(r => r.map(cell).join(',')).join('\n');
+  openModal(`<p class="fine">ESG energy report, sample data</p><h2>${esc(site)}</h2><table class="rep">${rows.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td></tr>`).join('')}</table><p class="fine" style="margin-top:14px">${esc(method)}</p><div class="mact"><button class="btn ghost" data-close>Close</button><button class="btn ghost" id="cpCsv">Copy CSV</button><button class="btn" id="dlCsv">Download CSV</button></div>`, 'ESG energy report');
+  $('#cpCsv').onclick = () => { try { navigator.clipboard.writeText(csv).then(() => toast('Report copied as CSV'), () => toast('Copy blocked here, try Download')); } catch (e) { toast('Copy blocked here, try Download'); } };
+  $('#dlCsv').onclick = () => saveCsv('SiteVolt-ESG-report.csv', csv, 'ESG report saved');
+}
+$('#repBtn').onclick = report;
+$('#dSite').onchange = () => toast('Showing ' + $('#dSite').value + ' (sample data)');
+
+draw(); setInterval(() => { if (new Date().getDate() !== now0.getDate()) { now0.setTime(Date.now()); dash(); } }, 60000);
+if (acct.user) SV.power(true, true);
+route();
+}
+</script>
+</body>
+</html>
